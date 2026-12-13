@@ -49,19 +49,19 @@ const IMPACT_PORTRAIT = { x: 0.45, y: 0.4 };
 const DROP_OFFSET = { x: -10, y: -56 };
 const SHADOW_OFFSET = { x: 44, y: 64 };
 
-const svgElement = <K extends keyof SVGElementTagNameMap>(name: K, attributes: Record<string, string | number>) => {
+export const svgElement = <K extends keyof SVGElementTagNameMap>(name: K, attributes: Record<string, string | number>) => {
   const element = document.createElementNS(SVG_NS, name);
   for (const [key, value] of Object.entries(attributes)) element.setAttribute(key, String(value));
   return element;
 };
 
-const addStroke = (parent: SVGElement, d: string) => {
+export const addStroke = (parent: SVGElement, d: string) => {
   const path = svgElement('path', { d, pathLength: 1, 'stroke-dasharray': '1 1' });
   parent.append(path);
   return path;
 };
 
-const setDrawn = (path: SVGPathElement, amount: number) => {
+export const setDrawn = (path: SVGPathElement, amount: number) => {
   path.style.strokeDashoffset = String(1 - amount);
 };
 

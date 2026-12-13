@@ -234,6 +234,40 @@
   line-height: 1;
 }
 
+.heading__rise {
+  display: block;
+}
+
+.heading__script.is-written {
+  -webkit-text-fill-color: transparent;
+}
+
+.heading__write {
+  position: absolute;
+  height: auto;
+  max-width: none;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.heading__write text {
+  font-family: var(--font-script);
+  fill: currentColor;
+}
+
+/* paper meets ink through a ragged soak edge, never a straight cut; reveal.ts moves the edges with scroll */
+.section.theme-paper {
+  --edge: 40svh;
+  --edge-in: 1;
+  --edge-out: 0;
+  --edge-top: calc((0.5 - 0.9 * var(--edge-in)) * var(--edge));
+  --edge-bottom: calc((0.5 - 0.9 * (1 - var(--edge-out))) * var(--edge));
+  mask:
+    url('/media/edge-top.webp') 0 var(--edge-top) / 1600px var(--edge) repeat-x,
+    linear-gradient(transparent calc(var(--edge-top) + var(--edge)), #000 0 calc(100% - var(--edge-bottom) - var(--edge)), transparent 0),
+    url('/media/edge-bottom.webp') 0 calc(100% - var(--edge-bottom)) / 1600px var(--edge) repeat-x;
+}
+
 .heading--stacked {
   align-items: center;
   text-align: center;
@@ -924,11 +958,14 @@ body:has(.hero.is-rippling) {
   list-style: none;
 }
 
+.amenity .media {
+  margin-block-end: var(--space-4);
+}
+
 .amenity img {
   width: 100%;
   aspect-ratio: 4 / 3;
   object-fit: cover;
-  margin-block-end: var(--space-4);
 }
 
 .amenity__title {

@@ -89,8 +89,12 @@
   - AC: no visible jump at the 3D→video seam.
 
 ## Phase 5: Content sections
-- [ ] 5.0 — Motion grammar primitives: heading reveal (caps mask + script write-on, two colours), image grow-on-scroll, paper↔ink edge transition | Deps: 2.2, 3.3
+- [x] 5.0 — Motion grammar primitives: heading reveal (caps mask + script write-on, two colours), image grow-on-scroll, paper↔ink edge transition | Deps: 2.2, 3.3
   - AC: reused by every section; reduced-motion shows the end state.
+  - Done 2026-12-13 in `src/ui/reveal.ts`. Headings (once, at 85 % of the viewport): caps lines rise from a bottom-edge mask (0.9 s, 0.08 s stagger, expo-out), then the script word writes itself through a stroked mask along its centre line (0.8 s; strokes for all eight script phrases traced with the signature tooling into `src/data/script-words.json`, laid baseline-to-baseline over the DOM text, which stays as the accessible text), then the following `.lead` fades in by line (SplitText, reverted afterwards). The courtyard heading is claimed by its timeline and plays as the intro fades in.
+  - `[data-grow]` frames (triptych, amenities, wrapped in `.media`) open from `inset(12%)` with the image counter-scaling 1.15 → 1, scrubbed from entering the viewport to its centre.
+  - Paper ↔ ink: a CSS mask with a tileable ragged soak edge (`scripts/ink-edge.py` → `public/media/edge-top.webp`, `edge-bottom.webp`, same recipe as the hero flood) on `.section.theme-paper`; scroll settles the top edge and floods the bottom one. Not a GL pass: the single canvas sits under the DOM for the 3D sections next to the paper ones, so it could not draw over the paper. Whatever is behind shows through the edge (the last video frame above the interiors, the 3D scene above location).
+  - Reduced motion: no reveal (text as authored), edges static. Verified in Playwright at 1440×900 and 390×844.
 - [ ] 5.1a — Interiors triptych on paper (centre frame grows, sides drift) | Deps: 5.0, 1.4
 - [ ] 5.1b — "Three ways to live": pinned horizontal strip on a curved WebGL surface with looping videos; flat carousel on mobile | Deps: 5.0, 2.3, 1.4
   - AC: the strip curvature is visible at the edges; only the in-view video plays; the panel link presets the residences filter.

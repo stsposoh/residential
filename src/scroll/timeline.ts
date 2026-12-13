@@ -1,7 +1,7 @@
 /**
  * @file: timeline.ts
  * @description: Master section map: each section's data-gl names the WebGL pass shown while it holds the viewport centre; the hero pins while ink floods it
- * @dependencies: gsap/ScrollTrigger, ../gl/renderer, ../gl/fx/ink (InkState), ../ui/nav, ../ui/annotations, ../ui/film, index.html (main > section[data-gl], .hero)
+ * @dependencies: gsap/ScrollTrigger, ../gl/renderer, ../ui/reveal, ../gl/fx/ink (InkState), ../ui/nav, ../ui/annotations, ../ui/film, index.html (main > section[data-gl], .hero)
  * @created: 2026-12-13
  */
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -11,6 +11,7 @@ import { setActivePass } from '../gl/renderer';
 import { createAnnotations } from '../ui/annotations';
 import { createFilm } from '../ui/film';
 import { refreshNavTheme } from '../ui/nav';
+import { createHeadingReveal } from '../ui/reveal';
 
 interface InkHandle {
   setState(next: Partial<InkState>): void;
@@ -160,10 +161,21 @@ const STOP_WINDOWS = [
 // the camera tours the streets, then flies COURT-1 → 2 → 3 → CAM-LOBBY-ENTRY, the last 3D frame before the film
 const initCourtyard = (section: HTMLElement, complex: Promise<ComplexHandle | null>, film: Film) => {
   const stops = [...section.querySelectorAll<HTMLElement>('.stop')];
+  const heading = section.querySelector<HTMLElement>('.heading');
+  let revealHeading = (): void => undefined;
+  if (heading) {
+    // the heading plays as the intro fades in, not when the sticky stage enters
+    heading.dataset.reveal = 'manual';
+    document.fonts.ready.then(() => {
+      revealHeading = createHeadingReveal(heading);
+      apply();
+    });
+  }
   let progress = 0;
   let handle: ComplexHandle | null = null;
   const apply = () => {
     handle?.setFlight(progress);
+    if (progress >= 0.1) revealHeading();
     // waits for the materials line to scroll clear of the bottom of the frame
     section.style.setProperty('--courtyard-intro', String(smoothstep(0.1, 0.14, progress) * (1 - smoothstep(0.24, 0.28, progress))));
     stops.forEach((stop, index) => {
