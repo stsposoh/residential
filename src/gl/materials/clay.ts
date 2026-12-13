@@ -61,7 +61,9 @@ export const toClay = (source: MeshStandardMaterial, layer: ClayLayer) => {
         'void main() {',
         `void main() {
         // rising from the ground as it spreads, so the front crosses facades on a slant
-        float clayDistance = length(vClayWorld.xz - uCentre.xz) + vClayWorld.y * 0.6 + (clayNoise(vClayWorld.xz * 0.04) - 0.5) * 36.0 + (clayNoise(vClayWorld.xz * 0.3 + vClayWorld.y * 0.1) - 0.5) * 6.0;
+        // height is taken from the centre, which moves with the maquette while it rises
+        float clayHeight = vClayWorld.y - uCentre.y;
+        float clayDistance = length(vClayWorld.xz - uCentre.xz) + clayHeight * 0.6 + (clayNoise(vClayWorld.xz * 0.04) - 0.5) * 36.0 + (clayNoise(vClayWorld.xz * 0.3 + clayHeight * 0.1) - 0.5) * 6.0;
         float clayFront = uWave - uDelay - clayDistance;
         float made = smoothstep(0.0, 6.0, clayFront);`,
       )

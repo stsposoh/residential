@@ -265,6 +265,7 @@ export const createComplexScene = async () => {
     setReveal(next: number, dim = 0) {
       const reveal = MathUtils.clamp(next, 0, 1);
       gltf.scene.position.y = -RISE * (1 - reveal) ** 2;
+      wave.uCentre.value.y = WAVE_CENTRE.y + gltf.scene.position.y;
       veilOpacity = Math.max(1 - MathUtils.smoothstep(reveal, 0, 0.35), dim);
     },
   };
