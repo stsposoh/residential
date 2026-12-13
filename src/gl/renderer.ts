@@ -8,6 +8,8 @@ import { gsap } from 'gsap';
 import { SRGBColorSpace, WebGLRenderer } from 'three';
 
 export interface Pass {
+  /** front: the canvas rises above the page content (pointer-events stay off), e.g. the hero pen over the paper */
+  layer?: 'front' | 'back';
   render(renderer: WebGLRenderer, time: number, delta: number): void;
   resize?(width: number, height: number): void;
 }
@@ -33,7 +35,10 @@ const tick = (time: number, deltaMs: number) => {
 };
 
 const syncVisibility = () => {
-  renderer?.domElement.toggleAttribute('data-active', Boolean(activeName && passes.has(activeName)));
+  if (!renderer) return;
+  const pass = activeName ? passes.get(activeName) : undefined;
+  renderer.domElement.toggleAttribute('data-active', Boolean(pass));
+  renderer.domElement.dataset.layer = pass?.layer ?? 'back';
 };
 
 export const createRenderer = (): WebGLRenderer | null => {

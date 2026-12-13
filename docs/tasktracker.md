@@ -52,8 +52,13 @@
   - Files: `src/gl/renderer.ts`, `src/scroll/timeline.ts`, `src/ui/loader.ts`, `index.html` (loader, `data-gl`), `src/styles/page.css`.
 
 ## Phase 3: Hero + ink
-- [ ] 3.1 — Pen drawing: sketch paths traced from P1, pen follows the tangent, signature mask reveal | Deps: 1.1, 2.2
+- [x] 3.1 — Pen drawing: sketch paths traced from P1, pen follows the tangent, signature mask reveal | Deps: 1.1, 2.2
   - AC: the lines align with P1 within 4 px at 1440×900.
+  - Done 2026-12-13. Lines come from the model, not hand tracing: `scripts/hero-sketch/` renders normal/depth/id buffers of city.glb at CAM-HERO (`run.mjs` + `render-buffers.ts`, through the dev server), `trace.py` keeps per-building outlines in front of sky/ground/farther buildings plus long creases and floor bands, and fits them to the photo's edges (P1: offset 1, −4.5 px; P1m: scale 1.003, offset −7 px; residual ≈ 2–3 photo px ≈ 1 CSS px at 1440). Output `src/data/hero-sketch.json` (86 strokes) and `hero-sketch-portrait.json` (60, for P1m on portrait mobile). Building masks for 3.2 in `assets-src/hero/`.
+  - Signature: `signature.mjs` + `trace-signature.py` skeletonise the script face into 54 centre-line strokes (`src/data/signature-hero.json`); the SVG `<text>` is revealed through a stroked mask. Reusable for "See you soon" (5.5).
+  - Runtime: `src/ui/pen.ts` (SVG overlay with the photo's `slice` mapping, pen schedule: outlines 2.4 s with inner lines in the pen's wake, then the signature 1.4 s, pen exit) and `src/gl/hero-pen.ts` (pass `hero`, layer `front` above the paper; nib tip on the path point, yaw follows the tangent, soft shadow via ShadowMaterial). Verified headless: alignment 0 px between the overlay and the cover-fitted photo at 1440×900; reduced motion and no-WebGL show the end state.
+  - Until 3.2 the photo develops with a plain fade after the pen exits (marked in `pen.ts`); 3.2 replaces it with the drop and ripple.
+  - Tooling needs Playwright (npx cache) and Python with numpy, opencv-python-headless, scikit-image, skan.
 - [ ] 3.2 — Drop + shadow convergence, ripple develop shader on P1 | Deps: 3.1, 2.3
   - AC: the photo is revealed only by the ripple front; no tilt of the sheet.
 - [ ] 3.3 — Ink-flood pass bottom→top on scroll, switching the page to dark | Deps: 3.2

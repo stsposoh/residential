@@ -1,7 +1,7 @@
 /**
  * @file: main.ts
- * @description: Page boot: global styles, loader, nav theme, shared WebGL renderer and section map, Lenis smooth scroll driven by the GSAP ticker and synced to ScrollTrigger
- * @dependencies: gsap, gsap/ScrollTrigger, lenis, ./styles/*, ./gl/renderer, ./scroll/timeline, ./ui/*
+ * @description: Page boot: global styles, loader, nav theme, shared WebGL renderer and section map, hero intro, Lenis smooth scroll driven by the GSAP ticker and synced to ScrollTrigger
+ * @dependencies: gsap, gsap/ScrollTrigger, lenis, ./styles/*, ./gl/*, ./scroll/timeline, ./ui/*
  * @created: 2026-12-13
  */
 import 'lenis/dist/lenis.css';
@@ -12,18 +12,24 @@ import './styles/page.css';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
+import { createHeroPen } from './gl/hero-pen';
 import { createRenderer } from './gl/renderer';
 import { initTimeline } from './scroll/timeline';
 import { runLoader } from './ui/loader';
 import { initNav } from './ui/nav';
+import { initHeroIntro } from './ui/pen';
 
 gsap.registerPlugin(ScrollTrigger);
-runLoader();
-initNav();
-createRenderer();
-initTimeline();
 
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const loaded = runLoader();
+initNav();
+const renderer = createRenderer();
+initTimeline();
+
+const intro = initHeroIntro({ animate: !reducedMotion && Boolean(renderer) });
+const pen = renderer && !reducedMotion ? createHeroPen(renderer).catch(() => null) : Promise.resolve(null);
+Promise.all([loaded, pen]).then(([, handle]) => intro.play(handle));
 
 if (!reducedMotion) {
   const lenis = new Lenis({ autoRaf: false });
