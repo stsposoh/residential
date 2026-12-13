@@ -901,6 +901,75 @@ body:has(.hero.is-rippling) {
   margin-block-start: var(--space-3);
 }
 
+/* the triptych sticks while the centre frame grows to near full-bleed and the side frames drift out (triptych.ts) */
+@media (prefers-reduced-motion: no-preference) and (min-width: 768px) {
+  .js .triptych__track {
+    height: 300svh;
+    margin-block-start: var(--space-8);
+  }
+
+  .js .triptych {
+    --grow: 0;
+    --settle: 0;
+    --note: 0;
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    align-content: center;
+    margin: 0;
+  }
+
+  .js .triptych__frame--centre {
+    position: relative;
+    z-index: 1;
+    aspect-ratio: 4 / 5;
+  }
+
+  .js .triptych__frame--centre .media,
+  .js .triptych__frame--centre .note {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: calc(100% + (92vw - 100%) * var(--grow));
+    height: calc(100% + (86svh - 100%) * var(--grow));
+    margin: 0;
+    translate: calc(-50% + var(--dx, 0px) * var(--grow)) calc(-50% + var(--dy, 0px) * var(--grow));
+  }
+
+  .js .triptych__frame--centre img {
+    height: 100%;
+    aspect-ratio: auto;
+  }
+
+  /* the note is written on the grown photo, bottom left */
+  .js .triptych__frame--centre .note {
+    display: flex;
+    align-items: flex-end;
+    padding: var(--space-6);
+    color: var(--color-ivory);
+    font-size: var(--text-2xl);
+    text-shadow: 0 1px 18px rgb(26 20 17 / 0.7);
+    opacity: var(--note);
+    pointer-events: none;
+  }
+
+  .js .triptych__frame:first-child {
+    translate: calc(var(--grow) * -14vw) calc(var(--grow) * 22svh);
+  }
+
+  .js .triptych__frame:last-child {
+    translate: calc(var(--grow) * 14vw) calc(var(--grow) * 22svh);
+  }
+
+  .js .triptych .media {
+    overflow: hidden;
+  }
+
+  .js .triptych img {
+    scale: calc(1.15 - 0.15 * var(--settle));
+  }
+}
+
 /* three ways to live */
 .ways__strip {
   display: grid;

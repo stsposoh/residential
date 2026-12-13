@@ -101,7 +101,8 @@
   - `[data-grow]` frames (triptych, amenities, wrapped in `.media`) open from `inset(12%)` with the image counter-scaling 1.15 → 1, scrubbed from entering the viewport to its centre.
   - Paper ↔ ink: a CSS mask with a tileable ragged soak edge (`scripts/ink-edge.py` → `public/media/edge-top.webp`, `edge-bottom.webp`, same recipe as the hero flood) on `.section.theme-paper`; scroll settles the top edge and floods the bottom one. Not a GL pass: the single canvas sits under the DOM for the 3D sections next to the paper ones, so it could not draw over the paper. Whatever is behind shows through the edge (the last video frame above the interiors, the 3D scene above location).
   - Reduced motion: no reveal (text as authored), edges static. Verified in Playwright at 1440×900 and 390×844.
-- [ ] 5.1a — Interiors triptych on paper (centre frame grows, sides drift) | Deps: 5.0, 1.4
+- [x] 5.1a — Interiors triptych on paper (centre frame grows, sides drift) | Deps: 5.0, 1.4
+  - Done 2026-12-13 in `src/ui/triptych.ts`. From 768 px the triptych sticks in a 300svh track: the centre frame grows from its slot to 92vw × 86svh centred on the viewport (CSS `calc` on one `--grow` variable, the photo cropped by cover), the side frames drift 14vw outward and 22svh down, and the handwritten note appears on the grown photo, bottom left. The photos settle 1.15 → 1 as the triptych scrolls in. Narrow screens open each frame with the 5.0 grow primitive. Reduced motion: the static triptych. Verified in Playwright at 1440×900 and 390×844.
 - [ ] 5.1b — "Three ways to live": pinned horizontal strip on a curved WebGL surface with looping videos; flat carousel on mobile | Deps: 5.0, 2.3, 1.4
   - AC: the strip curvature is visible at the edges; only the in-view video plays; the panel link presets the residences filter.
 - [ ] 5.2 — Residences: night scene, floor picking, unit list, filter, self-drawing plans | Deps: 4.3

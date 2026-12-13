@@ -114,7 +114,8 @@ export const createHeadingReveal = (heading: HTMLElement) => {
   };
 };
 
-const initGrow = (frame: HTMLElement) => {
+/** Opens a frame from an inset while it crosses the viewport, the media inside settling from 1.15. */
+export const growOnScroll = (frame: HTMLElement) => {
   const media = frame.querySelector('img, video');
   const timeline = gsap.timeline({ scrollTrigger: { trigger: frame, start: 'top bottom', end: 'center center', scrub: true } });
   timeline.fromTo(frame, { clipPath: 'inset(12%)' }, { clipPath: 'inset(0%)', ease: 'none' }, 0);
@@ -137,7 +138,7 @@ const initEdge = (section: HTMLElement) => {
 export const initReveals = ({ animate }: { animate: boolean }): void => {
   if (!animate) return;
   document.querySelectorAll<HTMLElement>('.section.theme-paper').forEach(initEdge);
-  document.querySelectorAll<HTMLElement>('[data-grow]').forEach(initGrow);
+  document.querySelectorAll<HTMLElement>('[data-grow]').forEach(growOnScroll);
   document.fonts.ready.then(() => {
     document.querySelectorAll<HTMLElement>('.heading:not([data-reveal="manual"])').forEach((heading) => {
       const play = createHeadingReveal(heading);
