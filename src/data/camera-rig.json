@@ -1,0 +1,65 @@
+{
+  "units": "metres; origin at the centre of the building cluster, y = 0 at ground level",
+  "poses": {
+    "CAM-HERO": {
+      "position": [190, 105, 265],
+      "target": [-50, 35, -30],
+      "fov": 38
+    },
+    "CAM-HERO-PORTRAIT": {
+      "position": [190, 105, 265],
+      "target": [-50, 35, -30],
+      "fov": 38
+    },
+    "CAM-ORBIT-A": {
+      "position": [270, 165, 385],
+      "target": [0, 25, 0],
+      "fov": 38
+    },
+    "CAM-ORBIT-B": {
+      "position": [-185, 140, 410],
+      "target": [0, 25, 0],
+      "fov": 38
+    },
+    "CAM-ORBIT-C": {
+      "position": [-440, 115, 60],
+      "target": [0, 22, 0],
+      "fov": 38
+    },
+    "CAM-MATERIAL": {
+      "position": [-390, 75, -130],
+      "target": [0, 34, 15],
+      "fov": 38
+    },
+    "CAM-LOBBY-ENTRY": {
+      "position": [-34.63, 1.6, 36.9],
+      "target": [-24.43, 2.8, 48],
+      "fov": 45
+    },
+    "CAM-TOP": {
+      "position": [125, 640, 125],
+      "target": [0, 0, 0],
+      "fov": 38
+    },
+    "CAM-COURT-1": {
+      "position": [-96, 10, -20],
+      "target": [-40, 7, 40],
+      "fov": 50
+    },
+    "CAM-COURT-2": {
+      "position": [-72, 8, 6],
+      "target": [-28, 5, 46],
+      "fov": 50
+    },
+    "CAM-COURT-3": {
+      "position": [-52, 6.5, 26],
+      "target": [-24.4, 3, 48],
+      "fov": 47
+    },
+    "CAM-NIGHT": {
+      "position": [345, 48, -40],
+      "target": [178, 46, -50],
+      "fov": 38
+    }
+  }
+}

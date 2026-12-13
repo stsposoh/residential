@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <title>Camera rig (dev)</title>
+    <link rel="stylesheet" href="/src/rig/rig.css" />
+  </head>
+  <body>
+    <canvas class="rig-canvas" id="rig-canvas"></canvas>
+    <form class="rig-panel" id="rig-panel">
+      <fieldset>
+        <legend>View</legend>
+        <label><input type="checkbox" name="clay" /> Clay</label>
+        <label><input type="checkbox" name="pen" /> Pen preview</label>
+        <label>Sun azimuth <output name="azimuthOut"></output><input type="range" name="azimuth" min="0" max="360" step="1" /></label>
+        <label>Sun elevation <output name="elevationOut"></output><input type="range" name="elevation" min="-6" max="90" step="0.5" /></label>
+        <label>FOV <output name="fovOut"></output><input type="range" name="fov" min="10" max="90" step="0.5" /></label>
+      </fieldset>
+      <fieldset>
+        <legend>Poses</legend>
+        <label>Load pose <select name="load"><option value="">—</option></select></label>
+        <label>Name <input type="text" name="poseName" placeholder="CAM-…" /></label>
+        <button type="button" data-action="save">Save pose</button>
+        <textarea name="json" rows="8" readonly></textarea>
+      </fieldset>
+      <fieldset>
+        <legend>Export</legend>
+        <button type="button" data-action="shot" data-size="1920x1080">PNG 1920×1080</button>
+        <button type="button" data-action="shot" data-size="1080x1920">PNG 1080×1920</button>
+      </fieldset>
+    </form>
+    <script type="module" src="/src/rig/main.ts"></script>
+  </body>
+</html>

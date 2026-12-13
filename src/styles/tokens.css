@@ -1,0 +1,59 @@
+/** @file: tokens.css @description: Design tokens from the direction contract: palette, type, fluid scale, spacing, rules, motion, layers @dependencies: fonts.css @created: 2026-12-13 */
+:root {
+  --color-ink: #0b0c0f;
+  --color-ivory: #ece6db;
+  --color-ivory-muted: #a39d92;
+  --color-brass: #b89b5e;
+  --color-paper: #f5f3ee;
+  /* 4.08:1 on paper: display sizes only, never body text */
+  --color-brass-deep: #8c7340;
+
+  --font-display: 'Zodiak', 'Times New Roman', serif;
+  --font-body: 'Switzer', 'Helvetica Neue', Arial, sans-serif;
+  --font-script: 'Mrs Saint Delafield', cursive;
+
+  /* fluid between 390 and 1440 viewports, capped above */
+  --text-xs: clamp(0.75rem, 0.72rem + 0.12vw, 0.8125rem);
+  --text-sm: clamp(0.875rem, 0.84rem + 0.14vw, 0.9375rem);
+  --text-base: clamp(1rem, 0.95rem + 0.2vw, 1.125rem);
+  --text-lg: clamp(1.25rem, 1.15rem + 0.42vw, 1.5rem);
+  --text-xl: clamp(1.75rem, 1.5rem + 1vw, 2.5rem);
+  --text-2xl: clamp(2.5rem, 1.9rem + 2.5vw, 4rem);
+  --text-display: clamp(3rem, 2rem + 4.2vw, 6rem);
+  --text-script: clamp(3.5rem, 2.4rem + 4.6vw, 7rem);
+
+  --leading-tight: 0.95;
+  --leading-snug: 1.2;
+  --leading-body: 1.6;
+  --tracking-caps: 0.02em;
+  --tracking-ui: 0.16em;
+  --measure: 65ch;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+  --space-9: 6rem;
+  --space-10: 9rem;
+  --gutter: clamp(1.25rem, 0.5rem + 3.2vw, 4rem);
+
+  --rule: 1px;
+  --rule-brass: var(--rule) solid var(--color-brass);
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-fast: 0.2s;
+  --dur-base: 0.45s;
+  --dur-reveal: 0.9s;
+  --dur-write: 0.8s;
+  --stagger: 0.08s;
+
+  --z-canvas: 0;
+  --z-content: 1;
+  --z-nav: 10;
+  --z-loader: 100;
+}

@@ -1,0 +1,16 @@
+node_modules
+dist
+.DS_Store
+.playwright-mcp
+.claude/settings.local.json
+.impeccable/config.local.json
+.impeccable/review
+assets-src/flow
+assets-src/model
+assets-src/refs
+.claude
+.cursor
+.cursorignore
+AGENTS.md
+CLAUDE.md
+.impeccable

@@ -1,0 +1,82 @@
+# Task Tracker: Atelier Quarter demo landing
+> Fictional residential complex landing: pen sketch → white maquette → materialised 3D → AI video interiors. Spec: [spec.md](spec.md). Prompts: [asset-prompts.md](asset-prompts.md).
+
+## Build rules (Phase 2+, read before every task)
+- Design work goes through the **Impeccable skill** (`/impeccable`): load it before any UI, styling or motion task. The direction contract, palette and type are in spec.md → "Visual direction"; the chosen comp is in `.impeccable/mocks/decision/`.
+- Task 2.1 writes the direction contract into the Impeccable surface brief (`impeccable surface-brief write index.html <file>`) before any section is built.
+- After each of Phases 3, 4 and 5: `impeccable-motion-reviewer` on the captured motion, then `reviewer` on the code. Fix material findings before the next phase.
+- Phase 6.3: `impeccable-finish-reviewer` → fixes → `impeccable-documenter` (DESIGN.md).
+- Orchestration: the main session keeps spec, tracker and the seams between sections; one section or component per `implementer` run.
+
+## Phase 0: Model + camera rig (blocks asset generation)
+- [x] 0.1 — User downloads "Modern City Block" and "Pelikan M200 Fountain Pen" (glTF) from Sketchfab into `assets-src/model/` | Deps: none
+  - AC: both files open in the Three.js editor with their textures.
+- [x] 0.2 — Optimise both models (gltf-transform: meshopt, KTX2/WebP) → `public/model/`; recolour the pen barrel and cap to black lacquer | Deps: 0.1
+  - AC: GLB ≤ 8 MB; loads in Three.js with no missing textures.
+  - AC: tower count recorded in the spec facts table.
+- [x] 0.3 — Camera rig tool (dev-only page): OrbitControls, save named pose → `src/data/camera-rig.json`, export screenshots at 1920×1080 and 1080×1920, toggle clay/textured + sun direction | Deps: 0.2
+  - AC: all poses from spec → Camera rig are saved.
+  - AC: `CAM-HERO` (both aspects) and `CAM-LOBBY-ENTRY` screenshots are exported to `assets-src/refs/`.
+  - Files: `rig.html`, `src/rig/main.ts`, `src/rig/scene.ts`, `src/rig/rig.css`, `scripts/vite-rig-plugin.ts`, `src/data/camera-rig.json`, `assets-src/refs/*.png`
+
+## Phase 1: Assets (user, Google Flow)
+- [x] 1.1 — Generate P1/P1m and P-lobby-start from the REF screenshots; approve geometry match | Deps: 0.3 | Files: `assets-src/flow/P1-hero.jpg`, `P1m-hero.jpg`, `P-lobby-start.jpg`
+- [x] 1.2 — Generate P0-paper, P-lobby-end, P2–P13 | Deps: none | Files: `assets-src/flow/P0-paper.jpg`, `P-lobby-end.jpg`, `P2-cafe.jpg`…`P13-hall.jpg`, plus `P14-apartment-end.jpg`
+- [x] 1.3 — Generate V1–V4 from the approved start stills, and the one-shot chain V5–V7 (each starts on the previous clip's last frame) | Deps: 1.1, 1.2
+- [x] 1.4 — Process media: video encodes (V1 all-intra 720p), posters, WebP stills | Deps: 1.3
+  - AC: every file is within budget; prompts live in asset-prompts.md (no per-file sidecars, agreed 2026-12-13).
+  - Files: `scripts/process-media.sh` → `public/media/`. Scrubbed chain: 720p H.264 all-intra (crf 24), ~16 MB total. Loops V2–V4: ping-pong 8 s, H.264 crf 26 + VP9 WebM, all ≤ 4 MB (V2 is 720p, its source is 720p). V1 also has a normal-GOP `V1-lobby-autoplay.mp4`. Posters = first frame (WebP). Stills: WebP q80, long side ≤ 2560; macros 800×800. Not exported (generation anchors only): P8–P10, P14–P16, P-lobby-start/end.
+
+### Flow progress (accepted files in `assets-src/flow/`; prompts in asset-prompts.md)
+- Done (photos, all): P0-paper, P1-hero, P1m-hero, P-lobby-start, P-lobby-end, P2-cafe, P3-playground, P4-court, P5-spa, P6-rooftop, P7-parking (Audi badge blurred), P8-garden-kitchen-start, P9-living-start, P10-terrace-start, P11-bedroom, P12-bath, P13-hall (cropped to 4:5), P14-apartment-end, P15-corridor, P16-apartment-hall, P17-macro-garden, P18-macro-brick, P19-macro-glazing, P20-macro-entrance (P17 and P18 are centre 1:1 crops from 16:9; P18 brick is lighter and more orange than P1, grade it darker at build if it stands out).
+- Done (video): V1-lobby, V2-garden-kitchen (4 s; loop via ping-pong/crossfade), V5-lift, V6a-corridor, V6b-door (trimmed), V6b2-hall (trimmed), V7-terrace (V6b2-last, no end frame; ends at the open terrace door; first frame is a few px off V6b2-last, so crossfade 2–3 frames at that seam in the build), V7b-railing (V7-last, no end frame; out to the railing, dusk → early night), V3-living (4 s; loop via ping-pong/crossfade; first frame is tighter than P9, take the poster from the video), V4-terrace (4 s; loop via ping-pong/crossfade). Extracted last frames: V1-last.jpg, V5-last.jpg, V6a-last.jpg, V6b-last.jpg, V6b2-last.jpg, V7-last.jpg.
+- **2026-12-13: V6 path = lift → corridor → front door → hall; V6c and P14 dropped from the chain.** V6a-corridor (V5-last → P15) done. V6b-door = Flow clip trimmed to frames 0–50 (2.1 s, ends on the open door, before Veo's dissolve); last frame V6b-last.jpg. V6b2-hall (V6b-last → P16) dissolved into P16 again at ~3.2 s; trimmed to frames 0–72 (3.0 s, ends in the apartment doorway), last frame V6b2-last.jpg. End frames that do not match the corridor geometry make Veo dissolve, so V7 is generated from V6b2-last with no end frame. P14 stays as a spare still.
+- **All Flow assets done (2026-12-13), incl. the circle macros P17–P20 for the chapter stops.** Flow returns 4 s clips, not 8 s. Raw Flow downloads stay in the folder next to the accepted files.
+
+## Phase 2: Foundation
+- [ ] 2.1 — Vite + TS scaffold, GitHub Pages base, Lenis + ScrollTrigger sync, fonts self-hosted (WOFF2 subsets), design tokens from the direction contract | Deps: none
+  - AC: the build deploys to Pages.
+  - AC: fonts load from the page's own files.
+  - Status 2026-12-13: done except the Pages deploy (no GitHub remote yet). Surface brief written (`.impeccable/surfaces/index-html.md`). Verified headless: fonts from own origin in dev and in the build under a subpath, Lenis drives ScrollTrigger, reduced motion skips Lenis, rig.html unchanged and working.
+  - Files: `src/main.ts`, `src/styles/{fonts,tokens,base}.css`, `public/fonts/*.woff2` (Zodiak 400/700, Switzer 400/500, Mrs Saint Delafield 400), `assets-src/fonts/licenses/`, `.github/workflows/deploy.yml`, `.gitignore`.
+- [ ] 2.2 — Semantic `index.html` with all sections and real copy; fixed nav; working form markup | Deps: 2.1
+  - AC: the page is fully readable with JS off.
+- [ ] 2.3 — Shared WebGL renderer + section-driven render switching; loader | Deps: 2.1
+  - AC: one WebGL context; the canvas pauses when not visible.
+
+## Phase 3: Hero + ink
+- [ ] 3.1 — Pen drawing: sketch paths traced from P1, pen follows the tangent, signature mask reveal | Deps: 1.1, 2.2
+  - AC: the lines align with P1 within 4 px at 1440×900.
+- [ ] 3.2 — Drop + shadow convergence, ripple develop shader on P1 | Deps: 3.1, 2.3
+  - AC: the photo is revealed only by the ripple front; no tilt of the sheet.
+- [ ] 3.3 — Ink-flood pass bottom→top on scroll, switching the page to dark | Deps: 3.2
+  - AC: organic edge; reversible on scroll-up.
+
+## Phase 4: 3D story
+- [ ] 4.1 — Maquette reveal at CAM-HERO + manifesto | Deps: 0.3, 3.3
+- [ ] 4.2 — Orbit + 3D-anchored annotations | Deps: 4.1
+  - AC: notes stay attached to their anchors during the orbit and hide when occluded or off-screen.
+- [ ] 4.3 — Materialisation wave (layered) + evening lighting | Deps: 4.2
+- [ ] 4.4 — Courtyard spline flight + crossfade into the scrubbed one-shot V1 → V5 → V6a → V6b → V6b2 → V7 → V7b | Deps: 4.3, 1.4
+- [ ] 4.5 — Chapter stops on the flight (title → paragraph → circle photo, chapter dots) + hold-and-caption points on the video chain | Deps: 4.4, 5.0
+  - AC: the stops hold the camera or video frame; the dots jump to each stop; reduced motion shows static frames with the text.
+  - AC: no visible jump at the 3D→video seam.
+
+## Phase 5: Content sections
+- [ ] 5.0 — Motion grammar primitives: heading reveal (caps mask + script write-on, two colours), image grow-on-scroll, paper↔ink edge transition | Deps: 2.2, 3.3
+  - AC: reused by every section; reduced-motion shows the end state.
+- [ ] 5.1a — Interiors triptych on paper (centre frame grows, sides drift) | Deps: 5.0, 1.4
+- [ ] 5.1b — "Three ways to live": pinned horizontal strip on a curved WebGL surface with looping videos; flat carousel on mobile | Deps: 5.0, 2.3, 1.4
+  - AC: the strip curvature is visible at the edges; only the in-view video plays; the panel link presets the residences filter.
+- [ ] 5.2 — Residences: night scene, floor picking, unit list, filter, self-drawing plans | Deps: 4.3
+  - AC: works with mouse, touch and keyboard (floor list as a fallback control).
+- [ ] 5.3 — Amenities top-down with pins and cards | Deps: 4.3, 1.4
+- [ ] 5.4 — Location hand-drawn map with self-drawing routes | Deps: 2.2
+- [ ] 5.5 — Book a viewing form (validation, success signature) + finale sketch-line dissolve + footer colophon | Deps: 2.2, 4.1
+
+## Phase 6: Hardening + finish
+- [ ] 6.1 — Mobile pass, reduced-motion path, no-WebGL fallback stills | Deps: Phase 5
+  - AC: every section's content is visible in all three paths.
+- [ ] 6.2 — Performance pass against the budgets; Lighthouse desktop perf ≥ 70, a11y ≥ 95 | Deps: 6.1
+- [ ] 6.3 — Impeccable finish review (`impeccable-finish-reviewer`) → fixes → DESIGN.md via the documenter | Deps: 6.2
+  - AC: verdict `ship`.
