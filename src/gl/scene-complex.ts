@@ -271,6 +271,7 @@ export const createComplexScene = async () => {
   });
   scene.add(gltf.scene);
 
+  let night = false;
   // invisible per-floor volumes for picking, and brass bands that show the hovered and the chosen floor through
   // whatever stands in front of the tower
   const floorHeight = (TOWER.max.y - TOWER.min.y) / TOWER.floors;
@@ -299,9 +300,15 @@ export const createComplexScene = async () => {
   };
   const hoverBand = makeBand(0.12);
   const chosenBand = makeBand(0.32);
+  // the bands only show in the night scene; the floors are kept for when it comes on
+  const bandFloors = { hover: null as number | null, chosen: null as number | null };
   const placeBand = (band: Mesh, floor: number | null) => {
-    band.visible = floor !== null;
+    band.visible = night && floor !== null;
     if (floor !== null) band.position.set(towerCentre.x, TOWER.min.y + (floor - 0.5) * floorHeight, towerCentre.z);
+  };
+  const placeBands = () => {
+    placeBand(hoverBand, bandFloors.hover === bandFloors.chosen ? null : bandFloors.hover);
+    placeBand(chosenBand, bandFloors.chosen);
   };
   const raycaster = new Raycaster();
   const pointer = new Vector2();
@@ -318,7 +325,6 @@ export const createComplexScene = async () => {
 
   const nightPose = rig.poses['CAM-NIGHT'];
   const viewport = { width: 1, height: 1 };
-  let night = false;
   const setNightCamera = () => {
     const aspect = viewport.width / viewport.height;
     camera.position.fromArray(nightPose.position);
@@ -408,12 +414,12 @@ export const createComplexScene = async () => {
         setEvening(1);
         setNightLight(1);
         setNightCamera();
+        placeBands();
         return;
       }
       wave.uNight.value = 0;
       setEvening(1);
-      placeBand(hoverBand, null);
-      placeBand(chosenBand, null);
+      placeBands();
       camera.clearViewOffset();
       if (flightProgress > 0) {
         setFlight(flightProgress);
@@ -425,8 +431,9 @@ export const createComplexScene = async () => {
       wave.uNight.value = amount;
     },
     setFloors(hover: number | null, chosen: number | null) {
-      placeBand(hoverBand, hover === chosen ? null : hover);
-      placeBand(chosenBand, chosen);
+      bandFloors.hover = hover;
+      bandFloors.chosen = chosen;
+      placeBands();
     },
     /** the tower floor under a viewport point, while the residences are on */
     pickFloor(clientX: number, clientY: number): number | null {
