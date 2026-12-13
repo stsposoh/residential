@@ -152,6 +152,8 @@ export const initResidences = ({ complex, animate }: { complex: Promise<TowerHan
       button.dataset.available = String(count);
       button.querySelector('.tower__dots')!.textContent = '•'.repeat(count);
       button.setAttribute('aria-pressed', String(floor === chosen));
+      // one Tab stop for the whole stack; the arrows move between floors
+      button.tabIndex = floor === chosen ? 0 : -1;
       button.setAttribute('aria-label', `Floor ${floor}: ${count ? `${count} available` : 'none available'}`);
       button.classList.toggle('is-hover', floor === hover);
     });
@@ -167,7 +169,10 @@ export const initResidences = ({ complex, animate }: { complex: Promise<TowerHan
     const units = UNITS.filter((unit) => unit.floor === chosen && matches(unit, filter));
     const open = units.filter((unit) => !unit.sold);
     title.textContent = `Floor ${chosen}`;
-    summary.textContent = open.length ? `${open.length} of ${units.length} ${units.length === 1 ? 'home' : 'homes'} available` : 'All homes on this floor are taken';
+    summary.replaceChildren(
+      element('span', 'visually-hidden', `Floor ${chosen}: `),
+      open.length ? `${open.length} of ${units.length} ${units.length === 1 ? 'home' : 'homes'} available` : 'All homes on this floor are taken',
+    );
     list.replaceChildren(
       ...units.map((unit) => {
         const item = element('li', '');
@@ -222,6 +227,22 @@ export const initResidences = ({ complex, animate }: { complex: Promise<TowerHan
     const button = (event.target as HTMLElement).closest<HTMLButtonElement>('.tower__floor');
     if (button && !button.disabled) chooseFloor(Number(button.dataset.floor));
   });
+  const FLOOR_KEYS: Record<string, (floor: number) => number> = {
+    ArrowUp: (floor) => floor + 1,
+    ArrowRight: (floor) => floor + 1,
+    ArrowDown: (floor) => floor - 1,
+    ArrowLeft: (floor) => floor - 1,
+    Home: () => FLOORS,
+    End: () => 2,
+  };
+  stack.addEventListener('keydown', (event) => {
+    const step = FLOOR_KEYS[event.key];
+    if (!step) return;
+    event.preventDefault();
+    const floor = Math.min(Math.max(step(chosen), 2), FLOORS);
+    chooseFloor(floor);
+    floorButtons.get(floor)?.focus();
+  });
   stack.addEventListener('pointerover', (event) => {
     const button = (event.target as HTMLElement).closest<HTMLButtonElement>('.tower__floor');
     setHover(button && !button.disabled ? Number(button.dataset.floor) : null);
@@ -250,8 +271,9 @@ export const initResidences = ({ complex, animate }: { complex: Promise<TowerHan
     tower = handle;
     syncTower();
 
-    // hover and tap on the tower itself, anywhere the panel is not
-    const overScene = (event: PointerEvent) => !column.contains(event.target as Node);
+    // hover and tap on the tower itself, anywhere the panel is not; narrow screens keep the tower under the ink
+    const wide = window.matchMedia(WIDE_QUERY);
+    const overScene = (event: PointerEvent) => wide.matches && !column.contains(event.target as Node);
     section.addEventListener('pointermove', (event) => {
       if (event.pointerType !== 'mouse') return;
       const floor = overScene(event) ? handle.pickFloor(event.clientX, event.clientY) : null;
@@ -284,13 +306,13 @@ export const initResidences = ({ complex, animate }: { complex: Promise<TowerHan
       },
       // forward, the next section takes the scene from here; back, the flight gets its camera again
       onLeaveBack: () => {
-        handle.setResidences(false);
+        gsap.killTweensOf(windows);
         windows.amount = 0;
+        handle.setResidences(false);
       },
     });
     // the night scene comes up out of the ink as the section arrives, then its windows come on; narrow screens keep
     // the ink, where the floor stack is the tower diagram
-    const wide = window.matchMedia(WIDE_QUERY);
     ScrollTrigger.create({
       trigger: section,
       start: 'top bottom',

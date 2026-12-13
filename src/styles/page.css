@@ -1422,6 +1422,11 @@ body:has(.hero.is-rippling) {
 }
 
 /* amenities: the static top view and the list are the base; wide screens with the scene get the pins instead */
+/* the static view is a picture of the scene, so the live scene behind it stays covered */
+.amenities:not(.is-live) {
+  background: var(--color-ink);
+}
+
 .amenities__map {
   position: relative;
   max-width: 72rem;
@@ -1511,9 +1516,18 @@ body:has(.hero.is-rippling) {
     padding: 0;
   }
 
-  .amenities.is-live .amenities__map,
-  .amenities.is-live .amenities__list {
+  .amenities.is-live .amenities__map {
     display: none;
+  }
+
+  /* the list stays the accessible source of the six places; the pins are the visual */
+  .amenities.is-live .amenities__list {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 
   .amenities.is-live .amenities__stage {
@@ -1544,6 +1558,8 @@ body:has(.hero.is-rippling) {
     position: absolute;
     inset: 0;
     background: linear-gradient(90deg, rgb(26 20 17 / 0.85), rgb(26 20 17 / 0.4) 32%, transparent 52%);
+    /* a soft top, so no hard edge sweeps up through the rise */
+    mask-image: linear-gradient(transparent, #000 25%);
     pointer-events: none;
   }
 

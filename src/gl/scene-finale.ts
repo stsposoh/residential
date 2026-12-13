@@ -12,7 +12,6 @@ import {
   MathUtils,
   Mesh,
   MeshNormalMaterial,
-  NoToneMapping,
   type Object3D,
   OrthographicCamera,
   PerspectiveCamera,
@@ -24,7 +23,7 @@ import {
   WebGLRenderTarget,
 } from 'three';
 import { wave } from './materials/clay';
-import { registerPass } from './renderer';
+import { getRenderer, registerPass } from './renderer';
 
 interface Pose {
   position: number[];
@@ -151,21 +150,36 @@ export const createFinale = (model: Object3D, pose: Pose, fovFor: (aspect: numbe
   const quadCamera = new OrthographicCamera(-1, 1, 1, -1, 0, 1);
   quadScene.add(new Mesh(new PlaneGeometry(2, 2), composite));
 
+  // the scene passes only redraw when the picture can change: the sway, a resize, a return to the section
+  let stale = true;
+
   registerPass('finale', {
     layer: 'back',
+    activate(active) {
+      if (active) stale = true;
+    },
     resize(width, height) {
-      const ratio = Math.min(window.devicePixelRatio, 2);
-      colorTarget.setSize(width * ratio, height * ratio);
-      normalTarget.setSize(width * ratio, height * ratio);
-      composite.uniforms.uTexel.value.set(1 / (width * ratio), 1 / (height * ratio));
+      const ratio = getRenderer()?.getPixelRatio() ?? 1;
+      const pixelWidth = Math.floor(width * ratio);
+      const pixelHeight = Math.floor(height * ratio);
+      colorTarget.setSize(pixelWidth, pixelHeight);
+      normalTarget.setSize(pixelWidth, pixelHeight);
+      composite.uniforms.uTexel.value.set(1 / pixelWidth, 1 / pixelHeight);
       composite.uniforms.uAspect.value = width / height;
       // on a portrait screen the form sits right over the maquette
       composite.uniforms.uQuiet.value = width < height ? 0.6 : 1;
       camera.aspect = width / height;
       camera.fov = fovFor(camera.aspect);
       camera.updateProjectionMatrix();
+      stale = true;
     },
     render(renderer, time) {
+      if (!reduced) stale = true;
+      if (!stale) {
+        renderer.render(quadScene, quadCamera);
+        return;
+      }
+      stale = false;
       const angle = reduced ? 0 : Math.sin(time * SWAY_SPEED) * SWAY;
       camera.position.copy(base).applyAxisAngle(camera.up, angle).add(SWAY_CENTRE);
       camera.lookAt(target);
@@ -173,8 +187,7 @@ export const createFinale = (model: Object3D, pose: Pose, fovFor: (aspect: numbe
       // the shared clay materials draw pure clay while the wave reads 0; the complex pass gets its value back after
       const waveValue = wave.uWave.value;
       wave.uWave.value = 0;
-      const toneMapping = renderer.toneMapping;
-      renderer.toneMapping = NoToneMapping;
+      const shadows = renderer.shadowMap.enabled;
       renderer.shadowMap.enabled = false;
       renderer.setRenderTarget(colorTarget);
       renderer.render(scene, camera);
@@ -184,7 +197,7 @@ export const createFinale = (model: Object3D, pose: Pose, fovFor: (aspect: numbe
       scene.overrideMaterial = null;
       renderer.setRenderTarget(null);
       renderer.render(quadScene, quadCamera);
-      renderer.toneMapping = toneMapping;
+      renderer.shadowMap.enabled = shadows;
       wave.uWave.value = waveValue;
     },
   });

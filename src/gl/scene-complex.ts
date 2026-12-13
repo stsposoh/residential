@@ -289,6 +289,7 @@ export const createComplexScene = async () => {
   let night = false;
   let nightWindows = 0;
   let topProgress = 0;
+  let materialise = 0;
   // invisible per-floor volumes for picking, and brass bands that show the hovered and the chosen floor through
   // whatever stands in front of the tower
   const floorHeight = (TOWER.max.y - TOWER.min.y) / TOWER.floors;
@@ -368,6 +369,36 @@ export const createComplexScene = async () => {
 
   let veilOpacity = 1;
 
+  const applyMaterialise = () => {
+    wave.uWave.value = WAVE_REACH * MathUtils.smoothstep(materialise, 0.08, 0.85);
+    wave.uLights.value = MathUtils.smoothstep(materialise, 0.6, 0.95);
+    setEvening(MathUtils.smoothstep(materialise, 0.05, 0.75));
+  };
+
+  const setResidences = (active: boolean) => {
+    if (active === night) return;
+    night = active;
+    if (active) {
+      wave.uWave.value = WAVE_REACH;
+      wave.uLights.value = 1;
+      setEvening(1);
+      setNightLight(1);
+      setNightCamera();
+      placeBands();
+      return;
+    }
+    wave.uNight.value = 0;
+    nightWindows = 0;
+    topProgress = 0;
+    applyMaterialise();
+    placeBands();
+    camera.clearViewOffset();
+    if (flightProgress > 0) {
+      setFlight(flightProgress);
+      wave.uLights.value = 1 - MathUtils.smoothstep(flightProgress, 0.03, 0.12);
+    } else setPath(pathProgress);
+  };
+
   registerPass('complex', {
     layer: 'back',
     resize(width, height) {
@@ -391,9 +422,14 @@ export const createComplexScene = async () => {
       target.shadowMap.enabled = true;
       target.shadowMap.type = PCFShadowMap;
       target.toneMapping = ACESFilmicToneMapping;
+      veil.opacity = veilOpacity;
+      // fully under the ink (narrow screens keep it over the residences), the city is not drawn at all
+      if (veilOpacity >= 1) {
+        target.render(veilScene, veilCamera);
+        return;
+      }
       target.render(scene, camera);
       if (veilOpacity > 0) {
-        veil.opacity = veilOpacity;
         target.autoClear = false;
         target.render(veilScene, veilCamera);
         target.autoClear = true;
@@ -409,11 +445,11 @@ export const createComplexScene = async () => {
     setOrbit: (progress: number) => setPath(progress * ORBIT_SHARE),
     /** 0–1 across C → CAM-MATERIAL: the wave, the windows and the evening */
     setMaterialise(progress: number) {
+      materialise = progress;
       // at 0 the orbit owns the camera; the wave and light still reset
       if (progress > 0 && flightProgress <= 0) setPath(ORBIT_SHARE + progress * (1 - ORBIT_SHARE));
-      wave.uWave.value = WAVE_REACH * MathUtils.smoothstep(progress, 0.08, 0.85);
-      wave.uLights.value = MathUtils.smoothstep(progress, 0.6, 0.95);
-      setEvening(MathUtils.smoothstep(progress, 0.05, 0.75));
+      // the residences hold their own night until they hand the scene back
+      if (!night) applyMaterialise();
     },
     /** 0–1 across CAM-MATERIAL → the street tour → CAM-COURT-1 → 2 → 3 → CAM-LOBBY-ENTRY; at 0 the materials path owns the camera */
     setFlight(progress: number) {
@@ -428,28 +464,7 @@ export const createComplexScene = async () => {
       }
     },
     /** the residences: CAM-NIGHT on Foundry Tower, fully materialised, moonlit; off hands the camera back to the flight */
-    setResidences(active: boolean) {
-      if (active === night) return;
-      night = active;
-      if (active) {
-        wave.uWave.value = WAVE_REACH;
-        wave.uLights.value = 1;
-        setEvening(1);
-        setNightLight(1);
-        setNightCamera();
-        placeBands();
-        return;
-      }
-      wave.uNight.value = 0;
-      topProgress = 0;
-      setEvening(1);
-      placeBands();
-      camera.clearViewOffset();
-      if (flightProgress > 0) {
-        setFlight(flightProgress);
-        wave.uLights.value = 1 - MathUtils.smoothstep(flightProgress, 0.03, 0.12);
-      } else setPath(pathProgress);
-    },
+    setResidences,
     /** 0–1: the extra night windows come on, staggered */
     setNightWindows(amount: number) {
       nightWindows = amount;
@@ -458,7 +473,7 @@ export const createComplexScene = async () => {
     /** 0–1: from the night tower up to CAM-TOP over the quarter at dusk; the residences scene comes on first if it is off */
     setTop(progress: number) {
       const next = MathUtils.clamp(progress, 0, 1);
-      if (next > 0 && !night) this.setResidences(true);
+      if (next > 0 && !night) setResidences(true);
       if (!night || next === topProgress) return;
       topProgress = next;
       const dusk = MathUtils.smoothstep(topProgress, 0.2, 1);
@@ -484,7 +499,7 @@ export const createComplexScene = async () => {
     },
     /** the tower floor under a viewport point, while the residences are on */
     pickFloor(clientX: number, clientY: number): number | null {
-      if (!night) return null;
+      if (!night || topProgress > 0) return null;
       pointer.set((clientX / viewport.width) * 2 - 1, -(clientY / viewport.height) * 2 + 1);
       raycaster.setFromCamera(pointer, camera);
       const [hit] = raycaster.intersectObjects(floorVolumes.children, false);

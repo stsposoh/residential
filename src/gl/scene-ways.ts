@@ -4,7 +4,7 @@
  * @dependencies: three, ./renderer, index.html (.way__video)
  * @created: 2026-12-13
  */
-import { Mesh, PerspectiveCamera, PlaneGeometry, Scene, ShaderMaterial, TextureLoader, VideoTexture, type Texture } from 'three';
+import { Mesh, PerspectiveCamera, PlaneGeometry, Scene, ShaderMaterial, TextureLoader, Vector2, Vector4, VideoTexture, type Texture } from 'three';
 import { registerPass } from './renderer';
 
 const FOV = 35;
@@ -62,8 +62,8 @@ export const createWaysScene = ({ videos, wide, onActive }: { videos: HTMLVideoE
       depthTest: false,
       uniforms: {
         uMap: { value: poster },
-        uRect: { value: [0, 0, 1, 1] },
-        uViewport: { value: [1, 1] },
+        uRect: { value: new Vector4(0, 0, 1, 1) },
+        uViewport: { value: new Vector2(1, 1) },
         uDistance: { value: 1 },
         uRadius: { value: 1 },
         uBend: { value: 0 },
@@ -93,8 +93,8 @@ export const createWaysScene = ({ videos, wide, onActive }: { videos: HTMLVideoE
       for (const panel of panels) {
         const rect = panel.video.getBoundingClientRect();
         const uniforms = panel.material.uniforms;
-        uniforms.uRect.value = [rect.left, rect.top, rect.width, rect.height];
-        uniforms.uViewport.value = [state.width, state.height];
+        uniforms.uRect.value.set(rect.left, rect.top, rect.width, rect.height);
+        uniforms.uViewport.value.set(state.width, state.height);
         uniforms.uDistance.value = distance;
         uniforms.uRadius.value = RADIUS * state.width;
         uniforms.uBend.value = state.bend;
@@ -102,7 +102,6 @@ export const createWaysScene = ({ videos, wide, onActive }: { videos: HTMLVideoE
         panel.mesh.visible = rect.right > 0 && rect.left < state.width && rect.bottom > 0 && rect.top < state.height;
       }
       renderer.setClearColor(0x000000, 0);
-      renderer.clear();
       renderer.render(scene, camera);
       // the DOM videos hide only once the bent copies are on screen
       if (!drawn) {

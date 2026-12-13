@@ -68,13 +68,16 @@ export const initForm = ({ animate }: { animate: boolean }): void => {
     if (field.getAttribute('aria-invalid') === 'true') show(field);
   });
 
+  let sent = false;
   form.addEventListener('submit', (event) => {
     event.preventDefault();
+    if (sent) return;
     const invalid = fields.filter((field) => !show(field));
     if (invalid.length) {
       invalid[0].focus();
       return;
     }
+    sent = true;
     const name = (form.elements.namedItem('name') as HTMLInputElement).value.trim().split(/\s+/)[0];
     note.textContent = `Thank you, ${name}. We will confirm your time within a working day.`;
     const rest = [...form.children].filter((child) => child !== success);

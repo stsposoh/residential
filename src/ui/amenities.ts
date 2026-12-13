@@ -37,43 +37,58 @@ export const initAmenities = ({ complex, animate }: { complex: Promise<TopHandle
   // reduced motion keeps the static top view and the list, like narrow screens
   if (!section || !stage || !items.length || !complex || !animate) return;
 
+  const layer = document.createElement('div');
+  layer.className = 'amenities__pins';
+  const card = document.createElement('div');
+  card.className = 'amenity-card';
+  card.id = 'amenity-card';
+  card.hidden = true;
+  const cardMedia = document.createElement('div');
+  cardMedia.className = 'amenity-card__media';
+  const cardImage = document.createElement('img');
+  cardImage.alt = '';
+  cardMedia.append(cardImage);
+  const cardTitle = document.createElement('h3');
+  cardTitle.className = 'amenity-card__title';
+  const cardText = document.createElement('p');
+  cardText.id = 'amenity-card-text';
+  card.append(cardMedia, cardTitle, cardText);
+
+  const pins = items.map((item, index) => {
+    const title = item.querySelector('.amenity__title')?.textContent?.trim() ?? '';
+    const pin = document.createElement('button');
+    pin.type = 'button';
+    pin.className = LABEL_LEFT.has(index) ? 'pin pin--left' : 'pin';
+    pin.style.setProperty('--index', String(index));
+    pin.setAttribute('aria-controls', card.id);
+    pin.setAttribute('aria-expanded', 'false');
+    pin.setAttribute('aria-describedby', cardText.id);
+    const stem = document.createElement('span');
+    stem.className = 'pin__stem';
+    const head = document.createElement('span');
+    head.className = 'pin__head';
+    head.textContent = String(index + 1);
+    stem.setAttribute('aria-hidden', 'true');
+    head.setAttribute('aria-hidden', 'true');
+    const label = document.createElement('span');
+    label.className = 'pin__label';
+    label.textContent = title;
+    pin.append(stem, head, label);
+    return pin;
+  });
+  layer.append(...pins, card);
+  stage.append(layer);
+  // the live stage is taller than the static section: it goes live now, not when the model lands, so nothing below jumps
+  section.classList.add('is-live');
+
   complex.then((handle) => {
-    if (!handle) return;
+    if (!handle) {
+      section.classList.remove('is-live');
+      layer.remove();
+      ScrollTrigger.refresh();
+      return;
+    }
     const wide = window.matchMedia(WIDE_QUERY);
-
-    const layer = document.createElement('div');
-    layer.className = 'amenities__pins';
-    const card = document.createElement('div');
-    card.className = 'amenity-card';
-    card.id = 'amenity-card';
-    card.hidden = true;
-    const cardMedia = document.createElement('div');
-    cardMedia.className = 'amenity-card__media';
-    const cardImage = document.createElement('img');
-    cardImage.alt = '';
-    cardMedia.append(cardImage);
-    const cardTitle = document.createElement('h3');
-    cardTitle.className = 'amenity-card__title';
-    const cardText = document.createElement('p');
-    cardText.id = 'amenity-card-text';
-    card.append(cardMedia, cardTitle, cardText);
-
-    const pins = items.map((item, index) => {
-      const title = item.querySelector('.amenity__title')?.textContent?.trim() ?? '';
-      const pin = document.createElement('button');
-      pin.type = 'button';
-      pin.className = LABEL_LEFT.has(index) ? 'pin pin--left' : 'pin';
-      pin.style.setProperty('--index', String(index));
-      pin.setAttribute('aria-controls', card.id);
-      pin.setAttribute('aria-expanded', 'false');
-      pin.innerHTML = `<span class="pin__stem" aria-hidden="true"></span><span class="pin__head" aria-hidden="true">${index + 1}</span><span class="pin__label">${title}</span>`;
-      return pin;
-    });
-    layer.append(...pins, card);
-    stage.append(layer);
-    section.classList.add('is-live');
-    // the live stage is taller than the static section, so everything below it moves
-    ScrollTrigger.refresh();
 
     const canvas = document.querySelector<HTMLCanvasElement>('.gl-canvas');
     const points = ANCHORS.map((anchor) => new Vector3(...anchor));
@@ -93,6 +108,7 @@ export const initAmenities = ({ complex, animate }: { complex: Promise<TopHandle
         const y = (-projected.y * 0.5 + 0.5) * height - box.top;
         pins[index].style.transform = `translate(${x}px, ${y}px)`;
       });
+      return box.top;
     };
 
     const openCard = (index: number) => {
@@ -102,6 +118,7 @@ export const initAmenities = ({ complex, animate }: { complex: Promise<TopHandle
       open = index;
       pins.forEach((pin, i) => pin.setAttribute('aria-expanded', String(i === index)));
       cardImage.src = image?.currentSrc || image?.src || '';
+      cardImage.alt = image?.alt ?? '';
       cardTitle.textContent = item.querySelector('.amenity__title')?.textContent ?? '';
       cardText.textContent = item.querySelector('p')?.textContent ?? '';
       card.hidden = false;
@@ -141,9 +158,9 @@ export const initAmenities = ({ complex, animate }: { complex: Promise<TopHandle
         return;
       }
       handle.setTop(rise);
-      project();
+      const top = project();
       // they close as soon as the stage starts to scroll away, before its edge cuts through them
-      setShown(rise >= PINS_FROM && stage.getBoundingClientRect().top > LEAVE_PX);
+      setShown(rise >= PINS_FROM && top > LEAVE_PX);
     };
 
     // the camera rises while the section comes up over the residences, and settles as the stage sticks

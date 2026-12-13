@@ -51,7 +51,11 @@ const initManifesto = (section: HTMLElement, complex: Promise<ComplexHandle | nu
     handle = next;
     apply();
   });
-  if (!animate) return;
+  if (!animate) {
+    // the residences clear the veil when they hand the scene back, so the dim comes back with the section
+    ScrollTrigger.create({ trigger: section, start: 'top bottom', end: 'bottom top', onEnterBack: apply });
+    return;
+  }
   ScrollTrigger.create({
     trigger: section,
     start: 'top top',
@@ -325,8 +329,8 @@ const initArrival = (section: HTMLElement, film: Film) => {
   });
 };
 
-// reduced motion holds the finale halfway, the maquette broken up by the lines
-const STATIC_DISSOLVE = 0.55;
+// reduced motion holds the finale settled on its sketch lines
+const STATIC_DISSOLVE = 1;
 
 // the white maquette behind the form breaks up into its sketch lines over the section
 const initBook = (section: HTMLElement, complex: Promise<ComplexHandle | null>, animate: boolean) => {

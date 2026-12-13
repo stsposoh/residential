@@ -55,7 +55,7 @@ export const initLocation = ({ animate }: { animate: boolean }): void => {
     routes.forEach(({ line, dot, place, strokes }) => {
       if (line) timeline.to(line, { strokeDashoffset: 0, duration: ROUTE_SECONDS, ease: 'power2.inOut' }, at);
       const end = at + ROUTE_SECONDS;
-      if (dot) timeline.fromTo(dot, { opacity: 0, scale: 0 }, { opacity: 1, scale: 1, duration: 0.4, ease: 'back.out(3)' }, end - 0.1);
+      if (dot) timeline.fromTo(dot, { opacity: 0, scale: 0, transformOrigin: '50% 50%' }, { opacity: 1, scale: 1, duration: 0.4, ease: 'back.out(3)' }, end - 0.1);
       const total = strokes.reduce((sum, { share }) => sum + share, 0) || 1;
       let write = end;
       strokes.forEach(({ path, share }) => {

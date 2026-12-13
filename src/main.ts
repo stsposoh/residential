@@ -68,15 +68,19 @@ const played = Promise.all([loaded, penOrTimeout]).then(([, handle]) => intro.pl
 if (!reducedMotion) {
   const lenis = new Lenis({ autoRaf: false });
   lenis.on('scroll', ScrollTrigger.update);
-  gsap.ticker.add((time) => lenis.raf(time * 1000));
+  // ahead of the render tick, so each frame draws the scroll position its triggers have just applied
+  gsap.ticker.add((time) => lenis.raf(time * 1000), false, true);
   gsap.ticker.lagSmoothing(0);
   // the page holds still until the hero intro has played: stopped Lenis swallows wheel and touch, the scroll keys are held
   // here; a reload mid-page restores the position past the hero, and then nothing is held
   if (renderer) {
     const scrollKeys = new Set(['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' ']);
     const holdKeys = (event: KeyboardEvent) => {
-      const field = event.target instanceof HTMLElement && event.target.closest('input, textarea, select, [contenteditable]');
-      if (scrollKeys.has(event.key) && !field) event.preventDefault();
+      const target = event.target instanceof HTMLElement ? event.target : null;
+      const field = target?.closest('input, textarea, select, [contenteditable]');
+      // Space still presses a focused button or link
+      const control = event.key === ' ' && target?.closest('button, a[href]');
+      if (scrollKeys.has(event.key) && !field && !control) event.preventDefault();
     };
     const release = () => {
       window.removeEventListener('keydown', holdKeys);
