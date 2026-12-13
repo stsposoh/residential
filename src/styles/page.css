@@ -454,6 +454,29 @@ body:has(.hero.is-rippling) {
   align-items: center;
 }
 
+.manifesto__inner {
+  display: grid;
+  justify-items: center;
+}
+
+/* the maquette fades up from black behind the pinned manifesto, which then gives way to it */
+@media (prefers-reduced-motion: no-preference) {
+  .js:not(.no-webgl) .manifesto {
+    min-height: 220svh;
+    align-items: start;
+    padding-block: 0;
+  }
+
+  .js:not(.no-webgl) .manifesto__inner {
+    position: sticky;
+    top: 0;
+    min-height: 100svh;
+    align-content: center;
+    opacity: var(--manifesto-opacity, 1);
+    transform: translateY(calc((1 - var(--manifesto-opacity, 1)) * -2rem));
+  }
+}
+
 .notes {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));

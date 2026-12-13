@@ -13,6 +13,43 @@ interface InkHandle {
   setState(next: Partial<InkState>): void;
 }
 
+interface ComplexHandle {
+  setReveal(next: number): void;
+}
+
+const smoothstep = (from: number, to: number, value: number) => {
+  const t = Math.min(Math.max((value - from) / (to - from), 0), 1);
+  return t * t * (3 - 2 * t);
+};
+
+// reduced motion keeps the manifesto over a dimmed maquette
+const STATIC_REVEAL = 0.4;
+
+// the maquette rises from black first, then the manifesto steps aside for it
+const initManifesto = (section: HTMLElement, complex: Promise<ComplexHandle | null>, animate: boolean) => {
+  let handle: ComplexHandle | null = null;
+  let progress = animate ? 0 : 1;
+  const apply = () => {
+    handle?.setReveal(animate ? smoothstep(0.2, 0.85, progress) : STATIC_REVEAL);
+    if (animate) section.style.setProperty('--manifesto-opacity', String(1 - smoothstep(0.3, 0.6, progress)));
+  };
+  complex.then((next) => {
+    handle = next;
+    apply();
+  });
+  if (!animate) return;
+  ScrollTrigger.create({
+    trigger: section,
+    start: 'top top',
+    end: 'bottom bottom',
+    onUpdate: (self) => {
+      progress = self.progress;
+      apply();
+    },
+  });
+};
+
+
 const initFlood = (hero: HTMLElement, ink: Promise<InkHandle | null>) => {
   let handle: InkHandle | null = null;
   let progress = 0;
@@ -50,9 +87,19 @@ const initFlood = (hero: HTMLElement, ink: Promise<InkHandle | null>) => {
   });
 };
 
-export const initTimeline = ({ ink }: { ink: Promise<InkHandle | null> | null }): void => {
+export const initTimeline = ({
+  ink,
+  complex,
+  animate,
+}: {
+  ink: Promise<InkHandle | null> | null;
+  complex: Promise<ComplexHandle | null> | null;
+  animate: boolean;
+}): void => {
   const hero = document.querySelector<HTMLElement>('.hero');
   if (hero && ink) initFlood(hero, ink);
+  const manifesto = document.querySelector<HTMLElement>('.manifesto');
+  if (manifesto && complex) initManifesto(manifesto, complex, animate);
 
   document.querySelectorAll<HTMLElement>('main > section').forEach((section) => {
     if (section === hero && ink) return;

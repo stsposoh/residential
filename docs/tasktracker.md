@@ -68,7 +68,8 @@
   - Done: the hero pins for one viewport while `src/gl/fx/ink.ts` (inside the hero pass) floods it with a noisy, fingered front and a fibrous soak fringe; once covered the DOM hero turns ink. The nav flips to ink as the front reaches it. Reduced motion / no WebGL: no pin, the hero scrolls away. GL sizing now follows the canvas box (scrollbar excluded).
 
 ## Phase 4: 3D story
-- [ ] 4.1 — Maquette reveal at CAM-HERO + manifesto | Deps: 0.3, 3.3
+- [x] 4.1 — Maquette reveal at CAM-HERO + manifesto | Deps: 0.3, 3.3
+  - Done: `src/gl/scene-complex.ts` (clay maquette on the ink ground, CAM-HERO with the hero photo's cover crop, warm key from camera-left, soft PCF shadows; no AO pass yet). city.glb loads on the first scroll or 6 s after the loader. The manifesto is a 220svh section with a sticky centre: the text holds over black, steps aside, and the maquette fades up from black. Reduced motion: no sticky span, the manifesto sits over a dimmed maquette. Phase 3 reviews (motion + code) done and fixed.
 - [ ] 4.2 — Orbit + 3D-anchored annotations | Deps: 4.1
   - AC: notes stay attached to their anchors during the orbit and hide when occluded or off-screen.
 - [ ] 4.3 — Materialisation wave (layered) + evening lighting | Deps: 4.2

@@ -14,6 +14,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 import { createHeroPen } from './gl/hero-pen';
 import { createRenderer } from './gl/renderer';
+import { createComplexScene } from './gl/scene-complex';
 import { initTimeline } from './scroll/timeline';
 import { runLoader } from './ui/loader';
 import { initNav } from './ui/nav';
@@ -22,6 +23,7 @@ import { initHeroIntro } from './ui/pen';
 gsap.registerPlugin(ScrollTrigger);
 
 const INTRO_TIMEOUT_MS = 10000;
+const MODEL_IDLE_MS = 6000;
 
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const loaded = runLoader();
@@ -30,7 +32,21 @@ const renderer = createRenderer();
 
 const intro = initHeroIntro({ animate: !reducedMotion && Boolean(renderer) });
 const pen = renderer && !reducedMotion ? createHeroPen(renderer).catch(() => null) : Promise.resolve(null);
-initTimeline({ ink: renderer && !reducedMotion ? pen.then((handle) => handle?.ink ?? null) : null });
+// the city model stays off the critical path: it loads on the first scroll or once the intro has had its time
+const complex = renderer
+  ? new Promise<Awaited<ReturnType<typeof createComplexScene>> | null>((resolve) => {
+      let started = false;
+      const start = () => {
+        if (started) return;
+        started = true;
+        window.removeEventListener('scroll', start);
+        resolve(createComplexScene().catch(() => null));
+      };
+      window.addEventListener('scroll', start, { passive: true });
+      loaded.then(() => setTimeout(start, MODEL_IDLE_MS));
+    })
+  : null;
+initTimeline({ ink: renderer && !reducedMotion ? pen.then((handle) => handle?.ink ?? null) : null, complex, animate: !reducedMotion });
 // a stalled pen download must not leave the hero blank: the intro falls back to its end state
 const penOrTimeout = Promise.race([pen, new Promise<null>((resolve) => setTimeout(() => resolve(null), INTRO_TIMEOUT_MS))]);
 Promise.all([loaded, penOrTimeout]).then(([, handle]) => intro.play(handle));
