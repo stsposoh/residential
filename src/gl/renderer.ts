@@ -69,6 +69,11 @@ export const registerPass = (name: string, pass: Pass): void => {
 };
 
 export const setActivePass = (name: string | null): void => {
+  // passes may idle on their last frame, so a switch starts from a clean canvas
+  if (renderer && name !== activeName) {
+    renderer.setClearColor(0x000000, 0);
+    renderer.clear();
+  }
   activeName = name;
   syncVisibility();
 };

@@ -105,6 +105,8 @@ export const createHeroPen = async (renderer: WebGLRenderer) => {
     pen.scale.setScalar(MathUtils.clamp(Math.min(width, height) * 0.03, 14, 30));
   };
 
+  let wasIdle = false;
+
   registerPass('hero', {
     layer: 'front',
     resize,
@@ -120,10 +122,18 @@ export const createHeroPen = async (renderer: WebGLRenderer) => {
         sun.target.position.set(x, y, 0);
         sun.position.copy(sun.target.position).add(LIGHT_OFFSET);
       }
+      // nothing to draw after the intro until the flood starts: clear once, then idle
+      const idle = !state.visible && !ripple.state.visible && ink.state.progress <= 0;
+      if (idle && wasIdle) return;
+      wasIdle = idle;
+      target.setClearColor(0x000000, 0);
+      if (idle) {
+        target.clear();
+        return;
+      }
       target.shadowMap.enabled = true;
       target.shadowMap.type = PCFShadowMap;
       target.toneMapping = ACESFilmicToneMapping;
-      target.setClearColor(0x000000, 0);
       target.clear();
       target.autoClear = false;
       if (ripple.state.visible) ripple.render(target, time);

@@ -169,8 +169,9 @@ export const initHeroIntro = ({ animate }: { animate: boolean }) => {
   const title = hero?.querySelector<HTMLElement>('.hero__title');
   if (!hero || !media || !title) return { play: () => undefined };
 
-  const data = window.matchMedia(PORTRAIT_QUERY).matches ? portrait : landscape;
-  const sketch = buildSketch(media, data);
+  const orientation = window.matchMedia(PORTRAIT_QUERY);
+  const data = orientation.matches ? portrait : landscape;
+  let sketch = buildSketch(media, data);
   const sign = buildSignature(title);
   const photo = media.querySelector('img');
   const copy = hero.querySelectorAll('.hero__offer, .hero__facts');
@@ -181,6 +182,14 @@ export const initHeroIntro = ({ animate }: { animate: boolean }) => {
     hero.classList.remove('is-intro', 'is-lit');
     hero.classList.add('is-developed');
   };
+
+  // <picture> swaps the photo on rotation; the finished sketch follows it
+  orientation.addEventListener('change', () => {
+    if (hero.classList.contains('is-intro')) return;
+    sketch.svg.remove();
+    sketch = buildSketch(media, orientation.matches ? portrait : landscape);
+    sketch.strokes.forEach(({ path }) => setDrawn(path, 1));
+  });
 
   if (!animate) {
     showEndState();
@@ -287,6 +296,24 @@ export const initHeroIntro = ({ animate }: { animate: boolean }) => {
     const shadow = document.createElement('span');
     drop.className = 'hero__drop';
     shadow.className = 'hero__drop-shadow';
+    let sources: Promise<void> | null = null;
+    const loadSources = () =>
+      (sources ??= Promise.all([rasterize(sketch.svg), loadImage(`${import.meta.env.BASE_URL}media/${data === portrait ? 'P1m' : 'P1'}-mask.webp`)]).then(([lines, mask]) => {
+        if (photo) pen.ripple.setSources(photo, mask, lines);
+      }));
+
+    // the drop waits for the ripple textures; without them the intro ends on the developed photo
+    timeline.call(() => {
+      timeline.pause();
+      loadSources().then(
+        () => timeline.resume(),
+        () => {
+          timeline.kill();
+          finish();
+        },
+      );
+    }, undefined, '>');
+
     const fall = { f: 0 };
     const placeDrop = () => {
       const at = impactClient();
@@ -350,19 +377,19 @@ export const initHeroIntro = ({ animate }: { animate: boolean }) => {
     // the copy turns ivory over its scrim once the wave has crossed the lower edge
     timeline.call(() => hero.classList.add('is-lit'), undefined, '<0.45');
 
-    timeline.eventCallback('onComplete', () => {
+    const finish = () => {
       gsap.set([sketch.svg, ...copy], { clearProps: 'opacity,transform' });
+      drop.remove();
+      shadow.remove();
       showEndState();
       hero.classList.remove('is-rippling');
+      pen.setState({ visible: false });
       pen.ripple.setState({ visible: false });
-    });
+    };
+    timeline.eventCallback('onComplete', finish);
 
     // the lines texture is ready long before impact: the sketch is finished while the pen signs
-    timeline.call(() => {
-      Promise.all([rasterize(sketch.svg), loadImage(`${import.meta.env.BASE_URL}media/${data === portrait ? 'P1m' : 'P1'}-mask.webp`)]).then(([lines, mask]) => {
-        if (photo) pen.ripple.setSources(photo, mask, lines);
-      });
-    }, undefined, sketchEnd + 0.05);
+    timeline.call(loadSources, undefined, sketchEnd + 0.05);
   };
 
   return { play };

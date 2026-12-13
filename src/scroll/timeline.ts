@@ -18,10 +18,10 @@ const initFlood = (hero: HTMLElement, ink: Promise<InkHandle | null>) => {
   let progress = 0;
   const apply = () => {
     handle?.setState({ target: hero, progress: progress < 1 ? progress : 0 });
-    // the DOM takes over once covered; without the GL pass this is a plain cut halfway through
-    const inked = progress >= (handle ? 1 : 0.5);
+    // the DOM takes over once covered; without the GL pass this is a plain cut at the end
+    const inked = progress >= 1;
     // the front reaches the nav band well before the box is covered
-    const underNav = progress >= (handle ? 0.78 : 0.5);
+    const underNav = progress >= 0.78;
     if (inked !== hero.classList.contains('is-inked') || underNav !== hero.classList.contains('is-nav-ink')) {
       hero.classList.toggle('is-inked', inked);
       hero.classList.toggle('is-nav-ink', underNav);
@@ -33,6 +33,8 @@ const initFlood = (hero: HTMLElement, ink: Promise<InkHandle | null>) => {
     apply();
   });
 
+  // a trigger starting at scroll 0 is not active at scroll 0, so the hero pass is switched on here
+  setActivePass(hero.dataset.gl ?? null);
   ScrollTrigger.create({
     trigger: hero,
     start: 'top top',
