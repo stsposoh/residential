@@ -45,8 +45,11 @@
   - Static fallbacks live in the DOM: P1 hero, maquette notes as a list, chapter stops with circle photos, video-chain posters with captions, type table for Residences, amenity list, route list. `[data-js-only]` (filter chips) hides under `.no-js`.
   - Colophon names no studio (spec had `[studio]`; no studio name in the project or the sibling demos). Contact uses the fictional 555-01xx range and an `.example` domain.
   - Files: `index.html`, `src/styles/page.css`, `src/ui/nav.ts`.
-- [ ] 2.3 — Shared WebGL renderer + section-driven render switching; loader | Deps: 2.1
+- [x] 2.3 — Shared WebGL renderer + section-driven render switching; loader | Deps: 2.1
   - AC: one WebGL context; the canvas pauses when not visible.
+  - Done 2026-12-13. Each `main > section` names its pass in `data-gl` (hero, complex, ways, finale; none = canvas hidden, no render calls). Passes plug in with `registerPass(name, { render, resize })`. Verified headless with dummy passes: 1 WebGL context, only the active pass renders, arrival/interiors/location idle with the canvas hidden. Loader tracks fonts, P1, P0-paper and pen.glb (done in ~0.9 s locally), with an 8 s CSS failsafe. No-WebGL adds `html.no-webgl`.
+  - JS bundle is 181 KB gzip with three.js; critical path ≈ 0.86 MB of the 1.5 MB budget.
+  - Files: `src/gl/renderer.ts`, `src/scroll/timeline.ts`, `src/ui/loader.ts`, `index.html` (loader, `data-gl`), `src/styles/page.css`.
 
 ## Phase 3: Hero + ink
 - [ ] 3.1 — Pen drawing: sketch paths traced from P1, pen follows the tangent, signature mask reveal | Deps: 1.1, 2.2

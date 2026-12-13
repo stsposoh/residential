@@ -1,0 +1,70 @@
+/**
+ * @file: renderer.ts
+ * @description: The page's single WebGLRenderer on a fixed canvas behind the DOM; renders only the active pass and idles otherwise
+ * @dependencies: three, gsap
+ * @created: 2026-12-13
+ */
+import { gsap } from 'gsap';
+import { SRGBColorSpace, WebGLRenderer } from 'three';
+
+export interface Pass {
+  render(renderer: WebGLRenderer, time: number, delta: number): void;
+  resize?(width: number, height: number): void;
+}
+
+const passes = new Map<string, Pass>();
+let renderer: WebGLRenderer | null = null;
+let activeName: string | null = null;
+
+const maxPixelRatio = () => (window.matchMedia('(max-width: 767px)').matches ? 1.5 : 2);
+
+const resize = () => {
+  if (!renderer) return;
+  const { innerWidth: width, innerHeight: height } = window;
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, maxPixelRatio()));
+  renderer.setSize(width, height, false);
+  passes.forEach((pass) => pass.resize?.(width, height));
+};
+
+const tick = (time: number, deltaMs: number) => {
+  const pass = activeName ? passes.get(activeName) : undefined;
+  if (!renderer || !pass) return;
+  pass.render(renderer, time, deltaMs / 1000);
+};
+
+const syncVisibility = () => {
+  renderer?.domElement.toggleAttribute('data-active', Boolean(activeName && passes.has(activeName)));
+};
+
+export const createRenderer = (): WebGLRenderer | null => {
+  const canvas = document.createElement('canvas');
+  canvas.className = 'gl-canvas';
+  canvas.setAttribute('aria-hidden', 'true');
+
+  try {
+    renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+  } catch {
+    document.documentElement.classList.add('no-webgl');
+    return null;
+  }
+
+  renderer.outputColorSpace = SRGBColorSpace;
+  document.body.prepend(canvas);
+  resize();
+  window.addEventListener('resize', resize);
+  gsap.ticker.add(tick);
+  return renderer;
+};
+
+export const registerPass = (name: string, pass: Pass): void => {
+  passes.set(name, pass);
+  pass.resize?.(window.innerWidth, window.innerHeight);
+  syncVisibility();
+};
+
+export const setActivePass = (name: string | null): void => {
+  activeName = name;
+  syncVisibility();
+};
+
+export const getActivePass = (): string | null => activeName;

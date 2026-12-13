@@ -1,7 +1,7 @@
 /**
  * @file: main.ts
- * @description: Page boot: global styles, nav theme, Lenis smooth scroll driven by the GSAP ticker and synced to ScrollTrigger
- * @dependencies: gsap, gsap/ScrollTrigger, lenis, ./styles/*
+ * @description: Page boot: global styles, loader, nav theme, shared WebGL renderer and section map, Lenis smooth scroll driven by the GSAP ticker and synced to ScrollTrigger
+ * @dependencies: gsap, gsap/ScrollTrigger, lenis, ./styles/*, ./gl/renderer, ./scroll/timeline, ./ui/*
  * @created: 2026-12-13
  */
 import 'lenis/dist/lenis.css';
@@ -12,10 +12,16 @@ import './styles/page.css';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
+import { createRenderer } from './gl/renderer';
+import { initTimeline } from './scroll/timeline';
+import { runLoader } from './ui/loader';
 import { initNav } from './ui/nav';
 
 gsap.registerPlugin(ScrollTrigger);
+runLoader();
 initNav();
+createRenderer();
+initTimeline();
 
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 

@@ -12,6 +12,59 @@
   display: none;
 }
 
+.gl-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-canvas);
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.gl-canvas[data-active] {
+  visibility: visible;
+}
+
+main,
+.footer {
+  position: relative;
+  z-index: var(--z-content);
+}
+
+.loader {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-loader);
+  display: grid;
+  place-items: center;
+  background: var(--color-ink);
+  transition: opacity var(--dur-reveal) var(--ease-out), visibility 0s linear var(--dur-reveal);
+  /* failsafe: never block the page if the boot script fails */
+  animation: loader-failsafe 0s linear 8s forwards;
+}
+
+.loader__line {
+  width: min(40vw, 24rem);
+  height: var(--rule);
+  background: var(--color-brass);
+  transform: scaleX(var(--progress, 0));
+  transform-origin: left;
+  transition: transform var(--dur-base) var(--ease-out);
+}
+
+.loader.is-done {
+  opacity: 0;
+  visibility: hidden;
+}
+
+@keyframes loader-failsafe {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
 .skip-link {
   position: fixed;
   top: var(--space-4);

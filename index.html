@@ -14,6 +14,10 @@
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
 
+    <div class="loader" data-js-only aria-hidden="true">
+      <span class="loader__line"></span>
+    </div>
+
     <header class="nav">
       <a class="nav__logo" href="#top" aria-label="Atelier Quarter, back to top">Atelier Quarter</a>
       <nav class="nav__links" aria-label="Main">
@@ -26,7 +30,7 @@
     </header>
 
     <main id="main">
-      <section class="hero theme-paper" id="top" aria-labelledby="hero-title">
+      <section class="hero theme-paper" id="top" data-gl="hero" aria-labelledby="hero-title">
         <div class="hero__media">
           <picture>
             <source media="(orientation: portrait) and (max-width: 767px)" srcset="/media/P1m-hero.webp" width="1429" height="2560" />
@@ -44,7 +48,7 @@
         </div>
       </section>
 
-      <section class="section manifesto" id="manifesto" aria-labelledby="manifesto-title">
+      <section class="section manifesto" id="manifesto" data-gl="complex" aria-labelledby="manifesto-title">
         <h2 class="heading" id="manifesto-title">
           <span class="heading__caps">Every home</span>
           <span class="heading__script">begins as</span>
@@ -53,7 +57,7 @@
         <p class="lead">Atelier Quarter was drawn by hand before it was ever modelled: nine buildings set around one garden, so that every window looks onto trees or water.</p>
       </section>
 
-      <section class="section maquette" id="maquette" aria-labelledby="maquette-title">
+      <section class="section maquette" id="maquette" data-gl="complex" aria-labelledby="maquette-title">
         <h2 class="visually-hidden" id="maquette-title">The architect's notes</h2>
         <ul class="notes">
           <li class="note">48 m: river view from the 14th floor</li>
@@ -64,12 +68,12 @@
         </ul>
       </section>
 
-      <section class="section materials" id="materials" aria-labelledby="materials-title">
+      <section class="section materials" id="materials" data-gl="complex" aria-labelledby="materials-title">
         <h2 class="visually-hidden" id="materials-title">From maquette to place</h2>
         <p class="lead">Brick and bronze, glass and oak, stone underfoot: the quarter in its own materials, under a low evening sun.</p>
       </section>
 
-      <section class="section courtyard" id="courtyard" aria-labelledby="courtyard-title">
+      <section class="section courtyard" id="courtyard" data-gl="complex" aria-labelledby="courtyard-title">
         <h2 class="heading" id="courtyard-title">
           <span class="heading__caps">The courtyard</span>
           <span class="heading__script">belongs to</span>
@@ -173,7 +177,7 @@
         </div>
       </section>
 
-      <section class="section ways" id="ways" aria-labelledby="ways-title">
+      <section class="section ways" id="ways" data-gl="ways" aria-labelledby="ways-title">
         <h2 class="heading heading--stacked" id="ways-title">
           <span class="heading__script">Three ways</span>
           <span class="heading__caps">to live</span>
@@ -221,7 +225,7 @@
         </div>
       </section>
 
-      <section class="section residences" id="residences" aria-labelledby="residences-title">
+      <section class="section residences" id="residences" data-gl="complex" aria-labelledby="residences-title">
         <h2 class="heading" id="residences-title">
           <span class="heading__caps">Find</span>
           <span class="heading__script">your</span>
@@ -260,7 +264,7 @@
         <p class="fine-print">Prices are illustrative figures for a fictional project.</p>
       </section>
 
-      <section class="section amenities" id="amenities" aria-labelledby="amenities-title">
+      <section class="section amenities" id="amenities" data-gl="complex" aria-labelledby="amenities-title">
         <h2 class="heading" id="amenities-title">
           <span class="heading__caps">Life</span>
           <span class="heading__script">within</span>
@@ -315,7 +319,7 @@
         </ul>
       </section>
 
-      <section class="section book" id="book" aria-labelledby="book-title">
+      <section class="section book" id="book" data-gl="finale" aria-labelledby="book-title">
         <div class="book__intro">
           <h2 class="heading" id="book-title">
             <span class="heading__caps">Come and see</span>
