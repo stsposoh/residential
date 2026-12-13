@@ -1018,6 +1018,79 @@ body:has(.hero.is-rippling) {
   color: var(--fg-muted);
 }
 
+/* the stage sticks while the strip slides across, each panel centring in turn (ways.ts); the ways pass draws the
+   videos bent onto a cylinder and the DOM copies hide once it has */
+@media (prefers-reduced-motion: no-preference) and (min-width: 768px) {
+  .js .ways {
+    min-height: 400svh;
+    padding: 0;
+  }
+
+  .js .ways__stage {
+    position: sticky;
+    top: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    height: 100svh;
+    padding-block: var(--space-8) var(--space-5);
+    overflow: hidden;
+  }
+
+  .js .ways .heading {
+    position: relative;
+    z-index: 1;
+    margin-block-end: calc(var(--space-7) * -1);
+    text-shadow: 0 2px 32px rgb(26 20 17 / 0.85);
+  }
+
+  .js .ways__strip {
+    position: relative;
+    display: flex;
+    gap: 6vw;
+    width: max-content;
+    margin: 0;
+    translate: var(--strip-x, 0) 0;
+  }
+
+  .js .way {
+    width: min(54vw, (100svh - 25rem) * 16 / 9);
+  }
+
+  .js .way__video {
+    aspect-ratio: 16 / 9;
+    margin-block-end: var(--space-4);
+  }
+
+  .js .ways.is-curved .way__video {
+    visibility: hidden;
+  }
+
+  .js .way__facts {
+    display: flex;
+    gap: var(--space-5);
+    margin-block: var(--space-2) var(--space-3);
+  }
+}
+
+/* a flat swipe carousel on phones */
+@media (max-width: 767px) {
+  .ways__strip {
+    display: flex;
+    gap: var(--space-4);
+    margin-inline: calc(var(--gutter) * -1);
+    padding-inline: var(--gutter);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .way {
+    flex: 0 0 82%;
+    scroll-snap-align: center;
+  }
+}
+
 /* residences */
 .chips {
   display: flex;

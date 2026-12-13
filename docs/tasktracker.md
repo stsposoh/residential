@@ -103,8 +103,12 @@
   - Reduced motion: no reveal (text as authored), edges static. Verified in Playwright at 1440×900 and 390×844.
 - [x] 5.1a — Interiors triptych on paper (centre frame grows, sides drift) | Deps: 5.0, 1.4
   - Done 2026-12-13 in `src/ui/triptych.ts`. From 768 px the triptych sticks in a 300svh track: the centre frame grows from its slot to 92vw × 86svh centred on the viewport (CSS `calc` on one `--grow` variable, the photo cropped by cover), the side frames drift 14vw outward and 22svh down, and the handwritten note appears on the grown photo, bottom left. The photos settle 1.15 → 1 as the triptych scrolls in. Narrow screens open each frame with the 5.0 grow primitive. Reduced motion: the static triptych. Verified in Playwright at 1440×900 and 390×844.
-- [ ] 5.1b — "Three ways to live": pinned horizontal strip on a curved WebGL surface with looping videos; flat carousel on mobile | Deps: 5.0, 2.3, 1.4
+- [x] 5.1b — "Three ways to live": pinned horizontal strip on a curved WebGL surface with looping videos; flat carousel on mobile | Deps: 5.0, 2.3, 1.4
   - AC: the strip curvature is visible at the edges; only the in-view video plays; the panel link presets the residences filter.
+  - Done 2026-12-13. `src/ui/ways.ts`: from 768 px the stage sticks in a 400svh section and scroll slides the DOM strip so each 16:9 panel centres in turn, the heading centred over it. `src/gl/scene-ways.ts` (pass `ways`, back layer) draws each video over its DOM box every frame, bent onto a cylinder (radius 0.9 viewport widths) about the screen centre, the far edges slightly shaded; the poster stands in until a clip has a frame. The bend is 0 when the pass takes over at 'top center' and rises as the stage sticks, so the hand-off from the DOM videos (hidden once the pass has drawn: `.is-curved`) is invisible. The pass is built only as the section comes near (posters load as textures). Renderer passes gained an optional `activate(active)` hook.
+  - Videos play only while intersecting the viewport (all widths). Phones get a flat scroll-snap carousel. Reduced motion: the static grid with posters.
+  - "See residences" dispatches `residences:collection` with garden / city / sky and scrolls to #residences; the filter that consumes it comes with 5.2.
+  - Verified in Playwright at 1440×900 and 390×844.
 - [ ] 5.2 — Residences: night scene, floor picking, unit list, filter, self-drawing plans | Deps: 4.3
   - AC: works with mouse, touch and keyboard (floor list as a fallback control).
 - [ ] 5.3 — Amenities top-down with pins and cards | Deps: 4.3, 1.4

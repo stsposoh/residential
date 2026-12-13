@@ -12,6 +12,8 @@ export interface Pass {
   layer?: 'front' | 'back';
   render(renderer: WebGLRenderer, time: number, delta: number): void;
   resize?(width: number, height: number): void;
+  /** called when the pass becomes the active one or stops being it */
+  activate?(active: boolean): void;
 }
 
 const passes = new Map<string, Pass>();
@@ -73,6 +75,10 @@ export const setActivePass = (name: string | null): void => {
   if (renderer && name !== activeName) {
     renderer.setClearColor(0x000000, 0);
     renderer.clear();
+  }
+  if (name !== activeName) {
+    if (activeName) passes.get(activeName)?.activate?.(false);
+    if (name) passes.get(name)?.activate?.(true);
   }
   activeName = name;
   syncVisibility();

@@ -21,6 +21,7 @@ import { initNav } from './ui/nav';
 import { initHeroIntro } from './ui/pen';
 import { initReveals } from './ui/reveal';
 import { initTriptych } from './ui/triptych';
+import { initWays } from './ui/ways';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -51,6 +52,7 @@ const complex = renderer
 initTimeline({ ink: renderer && !reducedMotion ? pen.then((handle) => handle?.ink ?? null) : null, complex, animate: !reducedMotion });
 initReveals({ animate: !reducedMotion });
 initTriptych({ animate: !reducedMotion });
+initWays({ animate: !reducedMotion, gl: Boolean(renderer) });
 // a stalled pen download must not leave the hero blank: the intro falls back to its end state
 const penOrTimeout = Promise.race([pen, new Promise<null>((resolve) => setTimeout(() => resolve(null), INTRO_TIMEOUT_MS))]);
 const played = Promise.all([loaded, penOrTimeout]).then(([, handle]) => intro.play(handle));
