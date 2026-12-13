@@ -72,8 +72,8 @@ export const toClay = (source: MeshStandardMaterial, layer: ClayLayer) => {
         '#include <map_fragment>',
         `#include <map_fragment>
         vec3 sourceColor = diffuseColor.rgb;
-        diffuseColor.rgb = mix(uClay, diffuseColor.rgb, made);
-        diffuseColor.a = mix(1.0, diffuseColor.a, made);`,
+        // the source alpha stays: glass railings read as fine lines on the clay instead of solid plates
+        diffuseColor.rgb = mix(uClay, diffuseColor.rgb, made);`,
       )
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(0.9, roughnessFactor, made);')
       .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor = mix(0.0, metalnessFactor, made);')
