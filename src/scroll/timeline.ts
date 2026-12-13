@@ -156,17 +156,9 @@ interface Piece {
   svh: number;
   from: number;
   to: number;
-  /** out: even speed, slowing into the end; default: eases in and out */
-  ease?: 'out';
 }
 
-const KNEE = 0.75;
-const easeOut = (x: number) => {
-  const speed = 1 / (KNEE + (1 - KNEE) / 2);
-  return x < KNEE ? speed * x : speed * (KNEE + (x - KNEE) - (x - KNEE) ** 2 / (2 * (1 - KNEE)));
-};
-
-/** Maps scroll through a run of pieces (moves and holds, in svh) to a value; positions are in svh from the start. */
+/** Maps scroll (in svh from the start) linearly through a run of pieces to a value. */
 const createScrub = (pieces: Piece[]) => {
   const starts: number[] = [];
   pieces.forEach((_, index) => starts.push(index ? starts[index - 1] + pieces[index - 1].svh : 0));
@@ -179,30 +171,26 @@ const createScrub = (pieces: Piece[]) => {
       while (index < pieces.length - 1 && svh >= starts[index + 1]) index += 1;
       const piece = pieces[index];
       const local = Math.min(Math.max((svh - starts[index]) / piece.svh, 0), 1);
-      const eased = piece.ease === 'out' ? easeOut(local) : smoothstep(0, 1, local);
-      return piece.from + (piece.to - piece.from) * eased;
+      return piece.from + (piece.to - piece.from) * local;
     },
   };
 };
 
-// courtyard scroll in svh (page.css sets the section to this plus one screen): the street tour into CAM-COURT-1,
-// then a hold at each stop with a leg between them; the last hold runs to the end, under the crossfade into the film
+// courtyard scroll in svh (page.css sets the section to this plus one screen): the street tour into CAM-COURT-1, then
+// the legs between the stops, long enough for a stop to play while the camera keeps moving
 const TOUR_SVH = 729;
-const LEG_SVH = 124;
-const HOLD_SVH = 120;
-const LAST_HOLD_SVH = 160;
-// a stop's text starts this far before the camera arrives and ends as far after it leaves
-const STOP_LEAD_SVH = 40;
+const LEG_SVH = 220;
+const STOP_SVH = 200;
 const INTRO_SVH = [110, 154, 264, 308];
 
-const courtyardPieces = (stops: number[]): Piece[] =>
-  stops.flatMap((at, index) => [
-    index ? { svh: LEG_SVH, from: stops[index - 1], to: at } : { svh: TOUR_SVH, from: 0, to: at, ease: 'out' as const },
-    { svh: index === stops.length - 1 ? LAST_HOLD_SVH : HOLD_SVH, from: at, to: at },
-  ]);
+// the last leg is longer by half a stop: that stop has to clear before the flight ends, under the film's crossfade
+const legSvh = (index: number, count: number) => (index === 0 ? TOUR_SVH : LEG_SVH + (index === count - 1 ? STOP_SVH / 2 : 0));
 
-// the stop plays while the camera holds: the title fades in large at the centre and dissolves, comes back at the side
-// with its paragraph, then the circle opens; all of it clears as the camera moves on
+const courtyardPieces = (stops: number[]): Piece[] =>
+  stops.map((at, index) => ({ svh: legSvh(index, stops.length), from: index ? stops[index - 1] : 0, to: at }));
+
+// the stop plays as the camera passes its pose: the title fades in large at the centre and dissolves, comes back at the
+// side with its paragraph, then the circle opens; all of it clears before the next one
 const setStop = (stop: HTMLElement, local: number) => {
   const out = smoothstep(0.82, 0.96, local);
   stop.style.setProperty('--stop-display', String(smoothstep(0.04, 0.2, local) * (1 - smoothstep(0.26, 0.34, local))));
@@ -211,15 +199,16 @@ const setStop = (stop: HTMLElement, local: number) => {
   stop.style.visibility = local > 0 && local < 1 ? 'visible' : 'hidden';
 };
 
-// the camera tours the streets, then flies COURT-1 → 2 → 3 → CAM-LOBBY-ENTRY, holding at each for its chapter stop
+// the camera tours the streets, then flies COURT-1 → 2 → 3 → CAM-LOBBY-ENTRY without stopping; the chapter stops play on the way
 const initCourtyard = (section: HTMLElement, complex: Promise<ComplexHandle | null>, film: Film) => {
   const stops = [...section.querySelectorAll<HTMLElement>('.stop')];
   const dots = [...section.querySelectorAll<HTMLAnchorElement>('.chapter-dots a')];
   const scrub = createScrub(courtyardPieces(FLIGHT_STOPS));
-  // a stop's window: from its lead-in to its lead-out, as much again after the hold
+  // a stop's window is centred on the camera passing its pose; the last ends with the flight, before the film
   const windows = FLIGHT_STOPS.map((_, index) => {
-    const arrive = scrub.starts[index * 2 + 1];
-    return [arrive - STOP_LEAD_SVH, arrive + HOLD_SVH + STOP_LEAD_SVH];
+    const arrive = scrub.starts[index] + legSvh(index, FLIGHT_STOPS.length);
+    const from = Math.min(arrive - STOP_SVH / 2, scrub.total - STOP_SVH);
+    return [from, from + STOP_SVH];
   });
   stops.forEach((stop) => {
     const display = document.createElement('div');
@@ -252,7 +241,7 @@ const initCourtyard = (section: HTMLElement, complex: Promise<ComplexHandle | nu
       const [from, to] = windows[index];
       setStop(stop, (svh - from) / (to - from));
     });
-    section.style.setProperty('--dots', String(smoothstep(windows[0][0], windows[0][0] + STOP_LEAD_SVH, svh)));
+    section.style.setProperty('--dots', String(smoothstep(windows[0][0], windows[0][0] + STOP_SVH * 0.2, svh)));
     const next = windows.reduce((found, [from], index) => (svh >= from ? index : found), -1);
     if (next !== current) {
       dots.forEach((dot, index) => dot.setAttribute('aria-current', String(index === next)));
@@ -284,31 +273,21 @@ const initCourtyard = (section: HTMLElement, complex: Promise<ComplexHandle | nu
 };
 
 const FILM_FADE_MS = 450;
-// the film scrubs at this rate; it holds for a caption at the end of V1, V5, V6a, V6b2 and V7b
-const FILM_SVH_PER_SECOND = 700 / TOTAL;
-const CAPTION_HOLD_SVH = 80;
+// a one-line caption slides in near the end of V1, V5, V6a, V6b2 and V7b while the film keeps moving (arrival: 700svh)
+const FILM_SVH = 700;
 const CAPTION_AFTER = ['V1-lobby', 'V5-lift', 'V6a-corridor', 'V6b2-hall', 'V7b-railing'];
-
-const filmPieces = () => {
-  const pieces: Piece[] = [];
-  let moving = 0;
+const captionEnds = () => {
   let time = 0;
-  CLIPS.forEach((clip) => {
-    moving += clip.duration;
-    if (!CAPTION_AFTER.includes(clip.name)) return;
-    pieces.push({ svh: moving * FILM_SVH_PER_SECOND, from: time / TOTAL, to: (time + moving) / TOTAL });
-    time += moving;
-    moving = 0;
-    pieces.push({ svh: CAPTION_HOLD_SVH, from: time / TOTAL, to: time / TOTAL });
+  return CLIPS.flatMap((clip) => {
+    time += clip.duration;
+    return CAPTION_AFTER.includes(clip.name) ? [(time / TOTAL) * FILM_SVH] : [];
   });
-  return pieces;
 };
 
 // the film crossfades in over CAM-LOBBY-ENTRY as soon as the flight ends, then scrubs with scroll
 const initArrival = (section: HTMLElement, film: Film) => {
   const captions = [...section.querySelectorAll('figcaption')].map((caption) => caption.textContent?.trim() ?? '');
-  const scrub = createScrub(filmPieces());
-  const holds = scrub.starts.filter((_, index) => index % 2 === 1);
+  const ends = captionEnds();
   let shown = false;
   let timer = 0;
   const show = (next: boolean) => {
@@ -323,12 +302,11 @@ const initArrival = (section: HTMLElement, film: Film) => {
     start: 'top bottom',
     end: 'bottom bottom',
     onUpdate: (self) => {
-      const svh = self.progress * scrub.total;
-      film.setProgress(scrub.value(svh));
-      // the caption of the nearest hold slides in as the frame stops and out as the film moves on
-      const index = holds.reduce((found, start, i) => (svh >= start - CAPTION_HOLD_SVH ? i : found), 0);
-      const start = holds[index];
-      const amount = smoothstep(start, start + CAPTION_HOLD_SVH * 0.4, svh) * (1 - smoothstep(start + CAPTION_HOLD_SVH * 0.95, start + CAPTION_HOLD_SVH * 1.25, svh));
+      film.setProgress(self.progress);
+      const svh = self.progress * FILM_SVH;
+      const index = ends.reduce((found, end, i) => (svh >= end - 80 ? i : found), 0);
+      const end = ends[index];
+      const amount = smoothstep(end - 80, end - 45, svh) * (1 - smoothstep(end + 15, end + 45, svh));
       film.setCaption(captions[index] ?? '', amount);
     },
   });

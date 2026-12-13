@@ -683,9 +683,9 @@ body:has(.hero.is-rippling) {
 /* the camera flies through the courtyard; each stop shows over the scene as the camera passes its pose */
 @media (prefers-reduced-motion: no-preference) {
   /* overlaps the last screen of the materials, so the flight starts as soon as the place is lit */
-  /* the flight's scroll (timeline.ts: tour, legs and holds, 1621svh) plus the sticky screen */
+  /* the flight's scroll (timeline.ts: tour and legs, 1489svh) plus the sticky screen */
   .js:not(.no-webgl) .courtyard {
-    min-height: 1721svh;
+    min-height: 1589svh;
     margin-top: -100svh;
     padding: 0;
   }
@@ -806,9 +806,8 @@ body:has(.hero.is-rippling) {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  /* the film's scroll (timeline.ts: clips at 700svh for the chain plus five caption holds) */
   .js .arrival {
-    min-height: 1100svh;
+    min-height: 700svh;
     padding: 0;
   }
 
