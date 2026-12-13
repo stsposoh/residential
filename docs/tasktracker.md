@@ -84,9 +84,14 @@
   - The four stops fade in as the camera passes their poses (holds, the title → paragraph → circle sequence and the chapter dots stay for 4.5; the dots are hidden in the animated path for now).
   - `src/ui/film.ts`: a fixed layer over the canvas in `#arrival` (700svh) with the seven clips (all-intra, 25.2 s); scroll maps to the chain by clip duration, seeks are coalesced (latest target on `seeked`), the current and next clip load on demand, V1 starts loading halfway through the flight. Crossfade 450 ms with scale 1.04 → 1 and blur 6 px → 0 (a CSS stand-in for the radial zoom blur); the complex pass stops once the film covers it and comes back on scroll-up. Reduced motion keeps the static stops and the poster frames.
   - Verified in Playwright at 1440×900 and 390×844: seam geometry matches V1's first frame, all clips scrub, scroll-back restores the 3D frame and the materials lights. The 3D lobby is flatter and lighter than the dusk V1 (the crossfade carries it). Not checked on iOS Safari (scrubbing a never-played muted video).
-- [ ] 4.5 — Chapter stops on the flight (title → paragraph → circle photo, chapter dots) + hold-and-caption points on the video chain | Deps: 4.4, 5.0
+- [x] 4.5 — Chapter stops on the flight (title → paragraph → circle photo, chapter dots) + hold-and-caption points on the video chain | Deps: 4.4, 5.0
   - AC: the stops hold the camera or video frame; the dots jump to each stop; reduced motion shows static frames with the text.
   - AC: no visible jump at the 3D→video seam.
+  - Done 2026-12-13. `timeline.ts` maps scroll to the flight through pieces in svh (`createScrub`): the street tour (729, even speed easing into COURT-1), then a 120svh hold at each pose with 124svh legs between them (eased in and out), and a 160svh hold at CAM-LOBBY-ENTRY under the crossfade; the courtyard is 1721svh. Pose positions on the curve come from `FLIGHT_STOPS` in `scene-complex.ts`.
+  - Each stop plays over a 200svh window around its hold: a large centred title (a decorative copy of the h3) fades in and dissolves with blur, the h3 and paragraph come in at the side over a local scrim, then the brass-ringed circle opens (clip-path) with the photo settling 1.2 → 1; all of it clears as the camera leaves. The last stop clears before the film.
+  - Chapter dots sit on the right edge from the first stop, mark the current stop (`aria-current`) and jump to it with the circle open.
+  - The film holds 80svh after V1, V5, V6a, V6b2 and V7b while a one-line caption (from the section's figcaptions; the film layer is aria-hidden) slides in over a brass hairline; arrival is 1100svh.
+  - Verified in Playwright at 1440×900 and 390×844. The seam is unchanged from 4.4. Mobile still uses the full scroll lengths (shorter pins are left for 6.1).
 
 ## Phase 5: Content sections
 - [x] 5.0 — Motion grammar primitives: heading reveal (caps mask + script write-on, two colours), image grow-on-scroll, paper↔ink edge transition | Deps: 2.2, 3.3

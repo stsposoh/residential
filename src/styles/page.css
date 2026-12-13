@@ -683,8 +683,9 @@ body:has(.hero.is-rippling) {
 /* the camera flies through the courtyard; each stop shows over the scene as the camera passes its pose */
 @media (prefers-reduced-motion: no-preference) {
   /* overlaps the last screen of the materials, so the flight starts as soon as the place is lit */
+  /* the flight's scroll (timeline.ts: tour, legs and holds, 1621svh) plus the sticky screen */
   .js:not(.no-webgl) .courtyard {
-    min-height: 1200svh;
+    min-height: 1721svh;
     margin-top: -100svh;
     padding: 0;
   }
@@ -710,7 +711,14 @@ body:has(.hero.is-rippling) {
   }
 
   .js:not(.no-webgl) .courtyard .chapter-dots {
-    display: none;
+    position: absolute;
+    inset-inline-end: var(--gutter);
+    top: 50%;
+    z-index: 1;
+    flex-direction: column;
+    margin: 0;
+    translate: 0 -50%;
+    opacity: var(--dots, 0);
   }
 
   .js:not(.no-webgl) .courtyard .stops {
@@ -718,10 +726,12 @@ body:has(.hero.is-rippling) {
   }
 
   .js:not(.no-webgl) .courtyard .stop {
+    --stop-side: 0;
+    --stop-circle: 0;
     position: relative;
     grid-area: 1 / 1;
     isolation: isolate;
-    opacity: var(--stop-opacity, 0);
+    visibility: hidden;
   }
 
   .js:not(.no-webgl) .courtyard .stop::before {
@@ -730,12 +740,48 @@ body:has(.hero.is-rippling) {
     inset: -30% 40% -30% -20%;
     z-index: -1;
     background: radial-gradient(closest-side, rgb(26 20 17 / 0.75), transparent);
+    opacity: var(--stop-side);
+  }
+
+  .js:not(.no-webgl) .courtyard .stop__display {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    margin: 0;
+    color: var(--color-ivory);
+    font-family: var(--font-display);
+    font-size: var(--text-display);
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-caps);
+    text-align: center;
+    text-transform: uppercase;
+    text-wrap: balance;
+    text-shadow: 0 2px 40px rgb(26 20 17 / 0.9);
+    opacity: var(--stop-display, 0);
+    filter: blur(calc((1 - var(--stop-display, 0)) * 10px));
+    scale: calc(1.06 - 0.06 * var(--stop-display, 0));
   }
 
   .js:not(.no-webgl) .courtyard .stop__title,
   .js:not(.no-webgl) .courtyard .stop p {
     color: var(--fg);
     text-shadow: 0 1px 16px rgb(26 20 17 / 0.8);
+    opacity: var(--stop-side);
+    translate: calc((1 - var(--stop-side)) * -1.5rem) 0;
+  }
+
+  .js:not(.no-webgl) .courtyard .stop p {
+    translate: calc((1 - var(--stop-side)) * -1.5rem) calc((1 - var(--stop-side)) * 0.75rem);
+  }
+
+  /* the thin brass ring opens with the photo inside it */
+  .js:not(.no-webgl) .courtyard .circle {
+    clip-path: circle(calc(var(--stop-circle) * 51%));
+  }
+
+  .js:not(.no-webgl) .courtyard .circle img {
+    scale: calc(1.2 - 0.2 * var(--stop-circle));
   }
 }
 
@@ -760,8 +806,9 @@ body:has(.hero.is-rippling) {
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  /* the film's scroll (timeline.ts: clips at 700svh for the chain plus five caption holds) */
   .js .arrival {
-    min-height: 700svh;
+    min-height: 1100svh;
     padding: 0;
   }
 
@@ -812,6 +859,23 @@ body:has(.hero.is-rippling) {
 
   .film video[data-active] {
     visibility: visible;
+  }
+
+  .film__caption {
+    position: absolute;
+    inset-inline-start: var(--gutter);
+    bottom: var(--space-9);
+    width: max-content;
+    max-width: min(48rem, 100% - 2 * var(--gutter));
+    padding-block-start: var(--space-4);
+    border-block-start: var(--rule-brass);
+    color: var(--color-ivory);
+    font-family: var(--font-display);
+    font-size: var(--text-xl);
+    line-height: var(--leading-snug);
+    text-shadow: 0 1px 24px rgb(26 20 17 / 0.95), 0 0 2px rgb(26 20 17 / 0.6);
+    opacity: var(--caption, 0);
+    translate: calc((1 - var(--caption, 0)) * -2rem) 0;
   }
 }
 

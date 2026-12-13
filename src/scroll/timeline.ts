@@ -8,8 +8,9 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import type { Camera, Mesh } from 'three';
 import type { InkState } from '../gl/fx/ink';
 import { setActivePass } from '../gl/renderer';
+import { FLIGHT_STOPS } from '../gl/scene-complex';
 import { createAnnotations } from '../ui/annotations';
-import { createFilm } from '../ui/film';
+import { CLIPS, TOTAL, createFilm } from '../ui/film';
 import { refreshNavTheme } from '../ui/nav';
 import { createHeadingReveal } from '../ui/reveal';
 
@@ -150,17 +151,84 @@ const initMaterials = (section: HTMLElement, complex: Promise<ComplexHandle | nu
   });
 };
 
-// each stop shows while the camera passes its pose (after the street tour: COURT-1 at 0.6625, 2 at 0.775, 3 at 0.8875, LOBBY at 1): [fade in from, to, fade out from, to]
-const STOP_WINDOWS = [
-  [0.6, 0.63, 0.69, 0.72],
-  [0.71, 0.74, 0.8, 0.83],
-  [0.82, 0.85, 0.91, 0.94],
-  [0.93, 0.955, 0.98, 1],
-];
+interface Piece {
+  /** scroll length in svh */
+  svh: number;
+  from: number;
+  to: number;
+  /** out: even speed, slowing into the end; default: eases in and out */
+  ease?: 'out';
+}
 
-// the camera tours the streets, then flies COURT-1 → 2 → 3 → CAM-LOBBY-ENTRY, the last 3D frame before the film
+const KNEE = 0.75;
+const easeOut = (x: number) => {
+  const speed = 1 / (KNEE + (1 - KNEE) / 2);
+  return x < KNEE ? speed * x : speed * (KNEE + (x - KNEE) - (x - KNEE) ** 2 / (2 * (1 - KNEE)));
+};
+
+/** Maps scroll through a run of pieces (moves and holds, in svh) to a value; positions are in svh from the start. */
+const createScrub = (pieces: Piece[]) => {
+  const starts: number[] = [];
+  pieces.forEach((_, index) => starts.push(index ? starts[index - 1] + pieces[index - 1].svh : 0));
+  const total = starts[starts.length - 1] + pieces[pieces.length - 1].svh;
+  return {
+    total,
+    starts,
+    value(svh: number) {
+      let index = 0;
+      while (index < pieces.length - 1 && svh >= starts[index + 1]) index += 1;
+      const piece = pieces[index];
+      const local = Math.min(Math.max((svh - starts[index]) / piece.svh, 0), 1);
+      const eased = piece.ease === 'out' ? easeOut(local) : smoothstep(0, 1, local);
+      return piece.from + (piece.to - piece.from) * eased;
+    },
+  };
+};
+
+// courtyard scroll in svh (page.css sets the section to this plus one screen): the street tour into CAM-COURT-1,
+// then a hold at each stop with a leg between them; the last hold runs to the end, under the crossfade into the film
+const TOUR_SVH = 729;
+const LEG_SVH = 124;
+const HOLD_SVH = 120;
+const LAST_HOLD_SVH = 160;
+// a stop's text starts this far before the camera arrives and ends as far after it leaves
+const STOP_LEAD_SVH = 40;
+const INTRO_SVH = [110, 154, 264, 308];
+
+const courtyardPieces = (stops: number[]): Piece[] =>
+  stops.flatMap((at, index) => [
+    index ? { svh: LEG_SVH, from: stops[index - 1], to: at } : { svh: TOUR_SVH, from: 0, to: at, ease: 'out' as const },
+    { svh: index === stops.length - 1 ? LAST_HOLD_SVH : HOLD_SVH, from: at, to: at },
+  ]);
+
+// the stop plays while the camera holds: the title fades in large at the centre and dissolves, comes back at the side
+// with its paragraph, then the circle opens; all of it clears as the camera moves on
+const setStop = (stop: HTMLElement, local: number) => {
+  const out = smoothstep(0.82, 0.96, local);
+  stop.style.setProperty('--stop-display', String(smoothstep(0.04, 0.2, local) * (1 - smoothstep(0.26, 0.34, local))));
+  stop.style.setProperty('--stop-side', String(smoothstep(0.34, 0.48, local) * (1 - out)));
+  stop.style.setProperty('--stop-circle', String(smoothstep(0.46, 0.64, local) * (1 - out)));
+  stop.style.visibility = local > 0 && local < 1 ? 'visible' : 'hidden';
+};
+
+// the camera tours the streets, then flies COURT-1 → 2 → 3 → CAM-LOBBY-ENTRY, holding at each for its chapter stop
 const initCourtyard = (section: HTMLElement, complex: Promise<ComplexHandle | null>, film: Film) => {
   const stops = [...section.querySelectorAll<HTMLElement>('.stop')];
+  const dots = [...section.querySelectorAll<HTMLAnchorElement>('.chapter-dots a')];
+  const scrub = createScrub(courtyardPieces(FLIGHT_STOPS));
+  // a stop's window: from its lead-in to its lead-out, as much again after the hold
+  const windows = FLIGHT_STOPS.map((_, index) => {
+    const arrive = scrub.starts[index * 2 + 1];
+    return [arrive - STOP_LEAD_SVH, arrive + HOLD_SVH + STOP_LEAD_SVH];
+  });
+  stops.forEach((stop) => {
+    const display = document.createElement('div');
+    display.className = 'stop__display';
+    display.setAttribute('aria-hidden', 'true');
+    display.textContent = stop.querySelector('.stop__title')?.textContent ?? '';
+    stop.prepend(display);
+  });
+
   const heading = section.querySelector<HTMLElement>('.heading');
   let revealHeading = (): void => undefined;
   if (heading) {
@@ -171,38 +239,76 @@ const initCourtyard = (section: HTMLElement, complex: Promise<ComplexHandle | nu
       apply();
     });
   }
-  let progress = 0;
+  let svh = 0;
+  let current = -1;
   let handle: ComplexHandle | null = null;
   const apply = () => {
+    const progress = scrub.value(svh);
     handle?.setFlight(progress);
-    if (progress >= 0.1) revealHeading();
-    // waits for the materials line to scroll clear of the bottom of the frame
-    section.style.setProperty('--courtyard-intro', String(smoothstep(0.1, 0.14, progress) * (1 - smoothstep(0.24, 0.28, progress))));
+    if (svh >= INTRO_SVH[0]) revealHeading();
+    const [inFrom, inTo, outFrom, outTo] = INTRO_SVH;
+    section.style.setProperty('--courtyard-intro', String(smoothstep(inFrom, inTo, svh) * (1 - smoothstep(outFrom, outTo, svh))));
     stops.forEach((stop, index) => {
-      const [inFrom, inTo, outFrom, outTo] = STOP_WINDOWS[index] ?? [2, 2, 2, 2];
-      stop.style.setProperty('--stop-opacity', String(smoothstep(inFrom, inTo, progress) * (1 - smoothstep(outFrom, outTo, progress))));
+      const [from, to] = windows[index];
+      setStop(stop, (svh - from) / (to - from));
     });
+    section.style.setProperty('--dots', String(smoothstep(windows[0][0], windows[0][0] + STOP_LEAD_SVH, svh)));
+    const next = windows.reduce((found, [from], index) => (svh >= from ? index : found), -1);
+    if (next !== current) {
+      dots.forEach((dot, index) => dot.setAttribute('aria-current', String(index === next)));
+      current = next;
+    }
     if (progress > 0.5) film.prepare();
   };
   complex.then((next) => {
     handle = next;
     apply();
   });
-  ScrollTrigger.create({
+  const trigger = ScrollTrigger.create({
     trigger: section,
     start: 'top top',
     end: 'bottom bottom',
     onUpdate: (self) => {
-      progress = self.progress;
+      svh = self.progress * scrub.total;
       apply();
     },
+  });
+  // a dot jumps to its stop with the paragraph and circle in place
+  dots.forEach((dot, index) => {
+    dot.addEventListener('click', (event) => {
+      event.preventDefault();
+      const [from, to] = windows[index];
+      window.scrollTo({ top: trigger.start + ((from + (to - from) * 0.66) / scrub.total) * (trigger.end - trigger.start), behavior: 'instant' });
+    });
   });
 };
 
 const FILM_FADE_MS = 450;
+// the film scrubs at this rate; it holds for a caption at the end of V1, V5, V6a, V6b2 and V7b
+const FILM_SVH_PER_SECOND = 700 / TOTAL;
+const CAPTION_HOLD_SVH = 80;
+const CAPTION_AFTER = ['V1-lobby', 'V5-lift', 'V6a-corridor', 'V6b2-hall', 'V7b-railing'];
+
+const filmPieces = () => {
+  const pieces: Piece[] = [];
+  let moving = 0;
+  let time = 0;
+  CLIPS.forEach((clip) => {
+    moving += clip.duration;
+    if (!CAPTION_AFTER.includes(clip.name)) return;
+    pieces.push({ svh: moving * FILM_SVH_PER_SECOND, from: time / TOTAL, to: (time + moving) / TOTAL });
+    time += moving;
+    moving = 0;
+    pieces.push({ svh: CAPTION_HOLD_SVH, from: time / TOTAL, to: time / TOTAL });
+  });
+  return pieces;
+};
 
 // the film crossfades in over CAM-LOBBY-ENTRY as soon as the flight ends, then scrubs with scroll
 const initArrival = (section: HTMLElement, film: Film) => {
+  const captions = [...section.querySelectorAll('figcaption')].map((caption) => caption.textContent?.trim() ?? '');
+  const scrub = createScrub(filmPieces());
+  const holds = scrub.starts.filter((_, index) => index % 2 === 1);
   let shown = false;
   let timer = 0;
   const show = (next: boolean) => {
@@ -216,7 +322,15 @@ const initArrival = (section: HTMLElement, film: Film) => {
     trigger: section,
     start: 'top bottom',
     end: 'bottom bottom',
-    onUpdate: (self) => film.setProgress(self.progress),
+    onUpdate: (self) => {
+      const svh = self.progress * scrub.total;
+      film.setProgress(scrub.value(svh));
+      // the caption of the nearest hold slides in as the frame stops and out as the film moves on
+      const index = holds.reduce((found, start, i) => (svh >= start - CAPTION_HOLD_SVH ? i : found), 0);
+      const start = holds[index];
+      const amount = smoothstep(start, start + CAPTION_HOLD_SVH * 0.4, svh) * (1 - smoothstep(start + CAPTION_HOLD_SVH * 0.95, start + CAPTION_HOLD_SVH * 1.25, svh));
+      film.setCaption(captions[index] ?? '', amount);
+    },
   });
   ScrollTrigger.create({
     trigger: section,

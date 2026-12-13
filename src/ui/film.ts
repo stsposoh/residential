@@ -1,11 +1,11 @@
 /**
  * @file: film.ts
  * @description: The scrubbed one-shot V1 → V5 → V6a → V6b → V6b2 → V7 → V7b on a fixed layer over the canvas; each clip starts on the last frame of the one before, so the joins are hard cuts
- * @dependencies: public/media (clips and posters, all-intra 720p), page.css (.film)
+ * @dependencies: public/media (clips and posters, all-intra 720p), page.css (.film, .film__caption)
  * @created: 2026-12-13
  */
 const FPS = 24;
-const CLIPS = [
+export const CLIPS = [
   { name: 'V1-lobby', duration: 4 },
   { name: 'V5-lift', duration: 4 },
   { name: 'V6a-corridor', duration: 4 },
@@ -14,7 +14,7 @@ const CLIPS = [
   { name: 'V7-terrace', duration: 4 },
   { name: 'V7b-railing', duration: 4 },
 ];
-const TOTAL = CLIPS.reduce((sum, clip) => sum + clip.duration, 0);
+export const TOTAL = CLIPS.reduce((sum, clip) => sum + clip.duration, 0);
 
 export const createFilm = (host: HTMLElement) => {
   const root = document.createElement('div');
@@ -39,6 +39,10 @@ export const createFilm = (host: HTMLElement) => {
     root.append(video);
     return video;
   });
+  // the caption is a visual echo of the section's figcaptions, which stay as the readable text
+  const caption = document.createElement('p');
+  caption.className = 'film__caption';
+  root.append(caption);
   host.append(root);
 
   const load = (index: number) => {
@@ -55,6 +59,11 @@ export const createFilm = (host: HTMLElement) => {
     prepare: () => load(0),
     setShown(shown: boolean) {
       root.classList.toggle('is-shown', shown);
+    },
+    /** amount 0–1: how far the caption has slid in */
+    setCaption(text: string, amount: number) {
+      if (caption.textContent !== text) caption.textContent = text;
+      caption.style.setProperty('--caption', String(amount));
     },
     /** 0–1 across the whole chain */
     setProgress(progress: number) {

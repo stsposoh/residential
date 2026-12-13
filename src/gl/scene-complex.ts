@@ -72,6 +72,12 @@ const TOUR: Pose[] = [
 ];
 // share of the section flown on the tour, at an even speed; the courtyard legs split the rest equally, one per stop
 const TOUR_SHARE = 0.55;
+/** flight progress at each courtyard pose (the chapter stops), from the curve layout above */
+export const FLIGHT_STOPS = COURT_KEYS.map((_, index) => {
+  const span = TOUR.length + COURT_KEYS.length;
+  const tourEnd = TOUR.length / span;
+  return TOUR_SHARE + ((TOUR.length + 1 + index) / span - tourEnd) / (1 - tourEnd) * (1 - TOUR_SHARE);
+});
 
 // the wave starts in the courtyard; layers lag behind the front in metres
 const WAVE_CENTRE = new Vector3(-50, 0, 10);
