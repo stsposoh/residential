@@ -43,8 +43,8 @@ const TRAVEL_PX_PER_SECOND = 9000;
 const CONTIGUOUS_PX = 10;
 const INNER_PX_PER_SECOND = 1400;
 // where the drop lands, as a fraction of the photo box: the courtyard
-const IMPACT_LANDSCAPE = { x: 0.47, y: 0.66 };
-const IMPACT_PORTRAIT = { x: 0.42, y: 0.62 };
+const IMPACT_LANDSCAPE = { x: 0.6, y: 0.52 };
+const IMPACT_PORTRAIT = { x: 0.45, y: 0.4 };
 // screen offsets at the start of the fall: the drop leans towards the viewer, its shadow away from the light
 const DROP_OFFSET = { x: -8, y: -14 };
 const SHADOW_OFFSET = { x: 34, y: 52 };
@@ -178,7 +178,7 @@ export const initHeroIntro = ({ animate }: { animate: boolean }) => {
   const showEndState = () => {
     sketch.strokes.forEach(({ path }) => setDrawn(path, 1));
     sign.strokes.forEach((path) => setDrawn(path, 1));
-    hero.classList.remove('is-intro');
+    hero.classList.remove('is-intro', 'is-lit');
     hero.classList.add('is-developed');
   };
 
@@ -346,6 +346,9 @@ export const initHeroIntro = ({ animate }: { animate: boolean }) => {
       },
       '<0.15',
     );
+
+    // the copy turns ivory over its scrim once the wave has crossed the lower edge
+    timeline.call(() => hero.classList.add('is-lit'), undefined, '<0.45');
 
     timeline.eventCallback('onComplete', () => {
       gsap.set([sketch.svg, ...copy], { clearProps: 'opacity,transform' });

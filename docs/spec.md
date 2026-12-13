@@ -46,9 +46,9 @@ To be written into the Impeccable surface brief by the implementer before buildi
   - Hairline brass rules, generous negative space, full-bleed photography and video.
 - **STORY:** The visitor sees the complex drawn, believes it is designed with care (annotations, materials, courtyard, interiors), finds a home in the lit facade, and books a viewing.
 - **FIRST VIEWPORT:** White sheet with the nav at the top: logo left, links, outlined **Book a viewing** right.
-  1. The pen draws the towers (~60% width, centred-right).
+  1. The pen draws the towers across the whole sheet (full-bleed, aligned to P1 at any crop).
   2. It signs "Atelier Quarter" in script across the base.
-  3. The drop falls and the ripple develops the photo inside the drawn contours.
+  3. The drop falls and the ripple develops the photo full-bleed, buildings first; the copy turns ivory over a soft bottom scrim.
   4. Only after the signature, a one-line offer and three facts appear (location · homes · handover).
 - **FORM:** canon (category standard chosen by the user), seed:b33837206d9a1332.
 - **FINISH:** "unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance"
