@@ -22,6 +22,7 @@ html.lenis.lenis-stopped {
 }
 
 body {
+  visibility: visible;
   min-height: 100svh;
   background: var(--color-ink);
   color: var(--color-ivory);
