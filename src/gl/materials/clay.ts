@@ -64,7 +64,8 @@ export const toClay = (source: MeshStandardMaterial, layer: ClayLayer) => {
         // height is taken from the centre, which moves with the maquette while it rises
         float clayHeight = vClayWorld.y - uCentre.y;
         float clayDistance = length(vClayWorld.xz - uCentre.xz) + clayHeight * 0.6 + (clayNoise(vClayWorld.xz * 0.04) - 0.5) * 36.0 + (clayNoise(vClayWorld.xz * 0.3 + clayHeight * 0.1) - 0.5) * 6.0;
-        float clayFront = uWave - uDelay - clayDistance;
+        // the noise can push points near the centre below zero, which would read as made before the wave starts
+        float clayFront = uWave - uDelay - max(clayDistance, 0.0);
         float made = smoothstep(0.0, 6.0, clayFront);`,
       )
       .replace(

@@ -151,8 +151,9 @@ export const createComplexScene = async () => {
   sun.shadow.mapSize.set(2048, 2048);
   Object.assign(sun.shadow.camera, { left: -SHADOW_EXTENT, right: SHADOW_EXTENT, top: SHADOW_EXTENT, bottom: -SHADOW_EXTENT, near: 1, far: 900 });
   sun.shadow.bias = -0.0003;
-  sun.shadow.normalBias = 0.05;
-  sun.shadow.radius = 3;
+  // about one shadow texel (480 m over 2048 px): less leaves acne as a fine grid on the flat clay
+  sun.shadow.normalBias = 0.3;
+  sun.shadow.radius = 1;
   const fill = new HemisphereLight(DAY.sky, DAY.ground, DAY.fill);
   scene.add(sun, sun.target, fill);
   scene.fog = new Fog(FOG, 4000, 4001);
