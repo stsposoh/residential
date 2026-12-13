@@ -1,6 +1,6 @@
 /**
  * @file: pen.ts
- * @description: Hero intro: the pen traces the sketch of the complex (aligned to P1), signs the name, then the copy appears; reduced motion and no-WebGL get the end state
+ * @description: Hero intro: the pen traces the sketch of the complex (aligned to P1), signs the name, lets an ink drop fall, and its ripple develops the photo; reduced motion and no-WebGL get the end state
  * @dependencies: gsap, ../data/hero-sketch*.json, ../data/signature-hero.json, ../gl/hero-pen (PenState), index.html (.hero__media, .hero__title)
  * @created: 2026-12-13
  */
@@ -8,11 +8,16 @@ import { gsap } from 'gsap';
 import landscape from '../data/hero-sketch.json';
 import portrait from '../data/hero-sketch-portrait.json';
 import signature from '../data/signature-hero.json';
+import type { RippleState } from '../gl/fx/ripple';
 import type { PenState } from '../gl/hero-pen';
 
 type SketchData = typeof landscape;
 interface PenHandle {
   setState(next: Partial<PenState>): void;
+  ripple: {
+    setState(next: Partial<RippleState>): void;
+    setSources(photo: HTMLImageElement, mask: HTMLImageElement, lines: HTMLCanvasElement): void;
+  };
 }
 interface Leg {
   svg: SVGSVGElement;
@@ -30,13 +35,19 @@ interface Slot {
 const SVG_NS = 'http://www.w3.org/2000/svg';
 // must match the <source media> of the hero picture
 const PORTRAIT_QUERY = '(orientation: portrait) and (max-width: 767px)';
-const SKETCH_SECONDS = 2.4;
-const SIGNATURE_SECONDS = 1.4;
+const SKETCH_SECONDS = 2;
+const SIGNATURE_SECONDS = 1.2;
 const STROKE_PX = 1.25;
-const TRAVEL_PX_PER_SECOND = 6000;
+const TRAVEL_PX_PER_SECOND = 9000;
 // strokes that start where the last one ended continue without a lift
 const CONTIGUOUS_PX = 10;
 const INNER_PX_PER_SECOND = 1400;
+// where the drop lands, as a fraction of the photo box: the courtyard
+const IMPACT_LANDSCAPE = { x: 0.47, y: 0.66 };
+const IMPACT_PORTRAIT = { x: 0.42, y: 0.62 };
+// screen offsets at the start of the fall: the drop leans towards the viewer, its shadow away from the light
+const DROP_OFFSET = { x: -8, y: -14 };
+const SHADOW_OFFSET = { x: 34, y: 52 };
 
 const svgElement = <K extends keyof SVGElementTagNameMap>(name: K, attributes: Record<string, string | number>) => {
   const element = document.createElementNS(SVG_NS, name);
@@ -97,6 +108,40 @@ const buildSignature = (title: HTMLElement) => {
   return { svg, strokes: signature.strokes.map((stroke) => addStroke(brush, stroke.d)) };
 };
 
+const loadImage = (src: string) =>
+  new Promise<HTMLImageElement>((resolve, reject) => {
+    const image = new Image();
+    image.onload = () => resolve(image);
+    image.onerror = reject;
+    image.src = src;
+  });
+
+/** Draws the finished sketch into a canvas the size of its box, for the ripple shader. */
+const rasterize = async (svg: SVGSVGElement) => {
+  const ratio = Math.min(window.devicePixelRatio, 2);
+  const width = Math.round(svg.clientWidth * ratio);
+  const height = Math.round(svg.clientHeight * ratio);
+  const clone = svg.cloneNode(true) as SVGSVGElement;
+  clone.setAttribute('width', String(width));
+  clone.setAttribute('height', String(height));
+  clone.removeAttribute('style');
+  const group = clone.querySelector('g')!;
+  group.setAttribute('stroke', '#0b0c0f');
+  group.setAttribute('stroke-width', String(Number(group.getAttribute('stroke-width')) * ratio));
+  clone.querySelectorAll('path').forEach((path) => {
+    path.removeAttribute('style');
+    path.removeAttribute('stroke-dasharray');
+  });
+  const url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(clone)], { type: 'image/svg+xml' }));
+  const image = await loadImage(url);
+  URL.revokeObjectURL(url);
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  canvas.getContext('2d')!.drawImage(image, 0, 0, width, height);
+  return canvas;
+};
+
 const toClient = (leg: Leg, fraction: number) => {
   const point = leg.path.getPointAtLength(Math.min(Math.max(fraction, 0), 1) * leg.total);
   const matrix = leg.svg.getScreenCTM();
@@ -110,7 +155,7 @@ const schedule = (legs: Leg[]) => {
   for (const leg of legs) {
     const start = toClient(leg, 0);
     const gap = previous ? Math.hypot(start.x - previous.x, start.y - previous.y) : Infinity;
-    const travel = !previous ? 0.5 : gap < CONTIGUOUS_PX ? 0 : gsap.utils.clamp(0.04, 0.1, gap / TRAVEL_PX_PER_SECOND);
+    const travel = !previous ? 0.35 : gap < CONTIGUOUS_PX ? 0 : gsap.utils.clamp(0.03, 0.07, gap / TRAVEL_PX_PER_SECOND);
     slots.push({ leg, travelStart: time, drawStart: time + travel, end: time + travel + leg.duration });
     time += travel + leg.duration;
     previous = toClient(leg, 1);
@@ -211,30 +256,110 @@ export const initHeroIntro = ({ animate }: { animate: boolean }) => {
     );
 
     const lastLeg = slots[slots.length - 1].leg;
-    let origin = new DOMPoint();
-    const exit = { x: 0, y: 0, lift: 0 };
-    timeline.to(exit, {
-      lift: 1,
-      x: window.innerWidth * 0.35,
-      y: -window.innerHeight * 0.6,
-      duration: 0.9,
-      ease: 'power2.in',
+    const impact = data === portrait ? IMPACT_PORTRAIT : IMPACT_LANDSCAPE;
+    const impactClient = () => {
+      const rect = media.getBoundingClientRect();
+      return new DOMPoint(rect.left + rect.width * impact.x, rect.top + rect.height * impact.y);
+    };
+
+    // the offer and facts arrive as soon as the name is signed
+    timeline.fromTo(copy, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.9, stagger: 0.12, ease: 'expo.out' }, duration);
+
+    // after signing, the lifted pen moves over the courtyard and holds while a drop gathers on the nib
+    let from = new DOMPoint();
+    const hover = { f: 0 };
+    timeline.to(hover, {
+      f: 1,
+      duration: 0.6,
+      ease: 'power2.inOut',
       onStart: () => {
         setDrawn(lastLeg.path, 1);
-        origin = toClient(lastLeg, 1);
+        from = toClient(lastLeg, 1);
       },
-      onUpdate: () => pen.setState({ x: origin.x + exit.x, y: origin.y + exit.y, lift: exit.lift }),
-      onComplete: () => pen.setState({ visible: false }),
+      onUpdate: () => {
+        const to = impactClient();
+        pen.setState({ x: from.x + (to.x - from.x) * hover.f + DROP_OFFSET.x * hover.f, y: from.y + (to.y - from.y) * hover.f + DROP_OFFSET.y * hover.f, lift: Math.min(hover.f * 2, 1) });
+      },
+    }, duration);
+
+    // the drop and its shadow start apart and meet at impact: the fall reads without tilting the sheet
+    const drop = document.createElement('span');
+    const shadow = document.createElement('span');
+    drop.className = 'hero__drop';
+    shadow.className = 'hero__drop-shadow';
+    const fall = { f: 0 };
+    const placeDrop = () => {
+      const at = impactClient();
+      const k = 1 - fall.f;
+      shadow.style.transform = `translate(${at.x + SHADOW_OFFSET.x * k}px, ${at.y + SHADOW_OFFSET.y * k}px) translate(-50%, -50%) scale(${0.7 + 0.3 * fall.f})`;
+      shadow.style.opacity = String(0.25 + 0.45 * fall.f);
+      drop.style.transform = `translate(${at.x + DROP_OFFSET.x * k}px, ${at.y + DROP_OFFSET.y * k}px) translate(-50%, -50%) scale(${1.18 - 0.18 * fall.f})`;
+    };
+    timeline.to(fall, {
+      f: 1,
+      duration: 0.45,
+      ease: 'power2.in',
+      delay: 0.15,
+      onStart: () => {
+        document.body.append(shadow, drop);
+        placeDrop();
+      },
+      onUpdate: placeDrop,
+    }, '>');
+
+    // impact: the GL quad takes over the lines and the ripple front develops the photo
+    const wave = { radius: 0 };
+    const reach = () => {
+      const rect = media.getBoundingClientRect();
+      const aspect = rect.width / rect.height;
+      const corners = [[0, 0], [1, 0], [0, 1], [1, 1]].map(([x, y]) => Math.hypot((x - impact.x) * aspect, y - impact.y));
+      return Math.max(...corners) + 0.32;
+    };
+    timeline.to(wave, {
+      radius: reach,
+      duration: 2.4,
+      ease: 'power2.out',
+      onStart: () => {
+        drop.remove();
+        shadow.remove();
+        hero.classList.add('is-rippling');
+        pen.ripple.setState({ rect: media.getBoundingClientRect(), impact, radius: 0, visible: true });
+        sketch.svg.style.opacity = '0';
+      },
+      onUpdate: () => pen.ripple.setState({ rect: media.getBoundingClientRect(), radius: wave.radius }),
+    }, '>');
+
+    let exitFrom = new DOMPoint();
+    const exit = { f: 0 };
+    timeline.to(
+      exit,
+      {
+        f: 1,
+        duration: 1,
+        ease: 'power2.in',
+        onStart: () => {
+          const at = impactClient();
+          exitFrom = new DOMPoint(at.x + DROP_OFFSET.x, at.y + DROP_OFFSET.y);
+        },
+        onUpdate: () => pen.setState({ x: exitFrom.x + window.innerWidth * 0.4 * exit.f, y: exitFrom.y - window.innerHeight * 0.7 * exit.f, lift: 1 }),
+        onComplete: () => pen.setState({ visible: false }),
+      },
+      '<0.15',
+    );
+
+    timeline.eventCallback('onComplete', () => {
+      gsap.set([sketch.svg, ...copy], { clearProps: 'opacity,transform' });
+      showEndState();
+      hero.classList.remove('is-rippling');
+      pen.ripple.setState({ visible: false });
     });
 
-    // stand-in for the ink drop and ripple (task 3.2): the photo develops under the lines
-    timeline.to(photo, { opacity: 1, duration: 1.2, ease: 'power2.out' }, '<0.2');
-    timeline.to(sketch.svg, { opacity: 0.35, duration: 1.2, ease: 'power2.out' }, '<');
-    timeline.fromTo(copy, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.9, stagger: 0.12, ease: 'expo.out' }, '<0.4');
-    timeline.eventCallback('onComplete', () => {
-      gsap.set([photo, sketch.svg, ...copy], { clearProps: 'opacity,transform' });
-      showEndState();
-    });
+    // the lines texture is ready long before impact: the sketch is finished while the pen signs
+    timeline.call(() => {
+      Promise.all([rasterize(sketch.svg), loadImage(`${import.meta.env.BASE_URL}media/${data === portrait ? 'P1m' : 'P1'}-mask.webp`)]).then(([lines, mask]) => {
+        if (photo) pen.ripple.setSources(photo, mask, lines);
+      });
+    }, undefined, sketchEnd + 0.05);
   };
 
   return { play };

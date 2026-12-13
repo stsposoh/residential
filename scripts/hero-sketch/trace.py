@@ -1,7 +1,7 @@
 """
 @file: trace.py
-@description: Dev-only: turns the CAM-HERO buffers into ordered pen strokes in P1 pixel space (src/data/hero-sketch.json) and a building mask
-@dependencies: numpy, opencv-python-headless, scikit-image, skan; buffers from run.mjs; usage: python trace.py <buffers-dir> <P1 image> <out-json> <out-mask>
+@description: Dev-only: turns the CAM-HERO buffers into ordered pen strokes in photo pixel space (src/data/hero-sketch*.json) and the ripple's building mask (public/media/*-mask.webp)
+@dependencies: numpy, opencv-python-headless, scikit-image, skan; buffers from run.mjs; usage: python trace.py <buffers-dir> <photo> <out-json> <out-mask.webp>
 @created: 2026-12-13
 """
 import json
@@ -207,8 +207,10 @@ data = {
 with open(out_json, 'w') as file:
     json.dump(data, file, separators=(',', ':'))
 
+# building mask for the ripple shader: small, softened, single channel in a WebP
 mask = cv2.warpAffine(building.astype(np.uint8) * 255, np.float32([[SX, 0, TX], [0, SY, TY]]), (width, height), flags=cv2.INTER_NEAREST)
-cv2.imwrite(out_mask, mask)
+small = cv2.resize(mask, (width // 4, height // 4), interpolation=cv2.INTER_AREA)
+cv2.imwrite(out_mask, cv2.GaussianBlur(small, (0, 0), 2), [cv2.IMWRITE_WEBP_QUALITY, 80])
 
 total = sum(p['length'] for p in ordered)
 print(f'{len(ordered)} strokes, total length {total:.0f} px (P1 space), outline strokes {sum(s["primary"] for s in strokes)}')

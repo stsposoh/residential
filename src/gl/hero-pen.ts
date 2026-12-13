@@ -1,6 +1,6 @@
 /**
  * @file: hero-pen.ts
- * @description: Hero pass: the black-lacquer fountain pen whose nib tip sits on a given screen point, with a soft shadow on the (DOM) paper
+ * @description: Hero pass: the ripple that develops P1, then the black-lacquer fountain pen whose nib tip sits on a given screen point, with a soft shadow on the paper
  * @dependencies: three, three/addons (GLTFLoader, MeshoptDecoder, RoomEnvironment), ./renderer, public/model/pen.glb
  * @created: 2026-12-13
  */
@@ -24,6 +24,7 @@ import {
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { createRipple } from './fx/ripple';
 import { registerPass } from './renderer';
 
 export interface PenState {
@@ -88,7 +89,10 @@ export const createHeroPen = async (renderer: WebGLRenderer) => {
   let yaw = 0;
   const state: PenState = { x: 0, y: 0, angle: 0, lift: 1, visible: false };
 
+  const ripple = createRipple();
+
   const resize = (nextWidth: number, nextHeight: number) => {
+    ripple.resize(nextWidth, nextHeight);
     width = nextWidth;
     height = nextHeight;
     camera.aspect = width / height;
@@ -101,7 +105,7 @@ export const createHeroPen = async (renderer: WebGLRenderer) => {
   registerPass('hero', {
     layer: 'front',
     resize,
-    render(target) {
+    render(target, time) {
       pen.visible = state.visible;
       if (state.visible) {
         const x = state.x - width / 2;
@@ -117,7 +121,11 @@ export const createHeroPen = async (renderer: WebGLRenderer) => {
       target.shadowMap.type = PCFShadowMap;
       target.toneMapping = ACESFilmicToneMapping;
       target.setClearColor(0x000000, 0);
+      target.clear();
+      target.autoClear = false;
+      if (ripple.state.visible) ripple.render(target, time);
       target.render(scene, camera);
+      target.autoClear = true;
     },
   });
 
@@ -125,5 +133,6 @@ export const createHeroPen = async (renderer: WebGLRenderer) => {
     setState(next: Partial<PenState>) {
       Object.assign(state, next);
     },
+    ripple,
   };
 };

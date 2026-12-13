@@ -52,8 +52,6 @@
   --dur-write: 0.8s;
   --stagger: 0.08s;
 
-  --z-canvas: 0;
-  --z-content: 1;
   --z-nav: 10;
   --z-loader: 100;
 }
