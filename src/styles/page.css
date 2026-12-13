@@ -323,7 +323,7 @@ body:has(.hero.is-rippling) {
 .hero__drop-shadow {
   width: 18px;
   height: 14px;
-  background: radial-gradient(closest-side, rgb(11 12 15 / 0.45), transparent);
+  background: radial-gradient(closest-side, rgb(26 20 17 / 0.45), transparent);
   filter: blur(2px);
 }
 
@@ -364,7 +364,7 @@ body:has(.hero.is-rippling) {
   position: absolute;
   inset: -45% calc(var(--gutter) * -1) calc(var(--space-7) * -1);
   z-index: -1;
-  background: linear-gradient(to top, rgb(11 12 15 / 0.72), rgb(11 12 15 / 0.38) 55%, transparent);
+  background: linear-gradient(to top, rgb(26 20 17 / 0.72), rgb(26 20 17 / 0.38) 55%, transparent);
   pointer-events: none;
   transition: opacity 1.2s var(--ease-out);
 }
@@ -505,7 +505,7 @@ body:has(.hero.is-rippling) {
 
   .js:not(.no-webgl) .materials .lead {
     color: var(--color-ivory);
-    text-shadow: 0 1px 24px rgb(11 12 15 / 0.9);
+    text-shadow: 0 1px 24px rgb(26 20 17 / 0.9);
     opacity: var(--materials-opacity, 1);
   }
 }
@@ -665,7 +665,7 @@ body:has(.hero.is-rippling) {
 
   .js:not(.no-webgl) .courtyard__intro {
     align-self: end;
-    text-shadow: 0 1px 24px rgb(11 12 15 / 0.9);
+    text-shadow: 0 1px 24px rgb(26 20 17 / 0.9);
     opacity: var(--courtyard-intro, 1);
   }
 
@@ -689,13 +689,13 @@ body:has(.hero.is-rippling) {
     position: absolute;
     inset: -30% 40% -30% -20%;
     z-index: -1;
-    background: radial-gradient(closest-side, rgb(11 12 15 / 0.75), transparent);
+    background: radial-gradient(closest-side, rgb(26 20 17 / 0.75), transparent);
   }
 
   .js:not(.no-webgl) .courtyard .stop__title,
   .js:not(.no-webgl) .courtyard .stop p {
     color: var(--fg);
-    text-shadow: 0 1px 16px rgb(11 12 15 / 0.8);
+    text-shadow: 0 1px 16px rgb(26 20 17 / 0.8);
   }
 }
 

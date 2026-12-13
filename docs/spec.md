@@ -40,7 +40,7 @@ The user chose the **category standard, "The usual": dark luxury real estate**, 
 To be written into the Impeccable surface brief by the implementer before building (`impeccable surface-brief write index.html <file>`).
 - **THESIS:** A luxury residential site whose dark world is *made by ink*. The hero is a white sheet, and the ink drop that develops the photo floods the page and becomes the dark ground of everything after. It refuses the static render-plus-serif hero by making the render *drawn, developed and built* in front of the visitor.
 - **OWN-WORLD:**
-  - Ink-black ground `#0B0C0F`, ivory text `#ECE6DB`, muted ivory `#A39D92`, brass accent `#B89B5E` (rules, focus, active states only), hero paper `#F5F3EE`.
+  - Ink ground, a warm espresso brown `#1A1411`, ivory text `#ECE6DB`, muted ivory `#A39D92`, brass accent `#B89B5E` (rules, focus, active states only), hero paper `#F5F3EE`.
   - High-contrast display serif in caps for headlines, with a script word set over it as the accent (the pen's hand).
   - Quiet grotesk for UI and body.
   - Hairline brass rules, generous negative space, full-bleed photography and video.
@@ -174,7 +174,7 @@ Reference behaviour: Sobha Privy Collection, plus the studio's Meridian for the 
 
 **Headings.** The pattern is caps serif + script accent, in two colours:
 - caps in ivory `#ECE6DB` with the script in brass `#B89B5E` on ink;
-- caps in ink `#0B0C0F` with the script in dark brass `#8C7340` on paper. Check contrast ≥ 3:1 at display size.
+- caps in ink `#1A1411` with the script in dark brass `#8C7340` on paper. Check contrast ≥ 3:1 at display size.
 - The script word overlaps the caps line slightly (sits on or over its cap height, as in "*The three* WORLDS").
 
 **Heading reveal**, once on enter:

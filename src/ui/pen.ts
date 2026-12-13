@@ -126,7 +126,7 @@ const rasterize = async (svg: SVGSVGElement) => {
   clone.setAttribute('height', String(height));
   clone.removeAttribute('style');
   const group = clone.querySelector('g')!;
-  group.setAttribute('stroke', '#0b0c0f');
+  group.setAttribute('stroke', '#1a1411');
   group.setAttribute('stroke-width', String(Number(group.getAttribute('stroke-width')) * ratio));
   clone.querySelectorAll('path').forEach((path) => {
     path.removeAttribute('style');

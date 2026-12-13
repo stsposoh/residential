@@ -1,6 +1,6 @@
 /** @file: tokens.css @description: Design tokens from the direction contract: palette, type, fluid scale, spacing, rules, motion, layers @dependencies: fonts.css @created: 2026-12-13 */
 :root {
-  --color-ink: #0b0c0f;
+  --color-ink: #1a1411;
   --color-ivory: #ece6db;
   --color-ivory-muted: #a39d92;
   --color-brass: #b89b5e;

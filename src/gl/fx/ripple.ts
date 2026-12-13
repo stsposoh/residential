@@ -47,7 +47,7 @@ const fragmentShader = /* glsl */ `
   uniform float uPx;
   varying vec2 vUv;
 
-  const vec3 INK = vec3(0.043, 0.047, 0.059);
+  const vec3 INK = vec3(0.102, 0.078, 0.067);
   const vec3 IVORY = vec3(0.925, 0.902, 0.859);
 
   float hash(vec2 p) {

@@ -32,7 +32,7 @@ import rig from '../data/camera-rig.json';
 import { type ClayLayer, toClay, wave } from './materials/clay';
 import { getRenderer, registerPass } from './renderer';
 
-const INK = 0x0b0c0f;
+const INK = 0x1a1411;
 const GROUND_NODES = new Set(['terrain', 'roads', 'borders', 'markup']);
 const SHADOW_EXTENT = 240;
 // the hero photos were rendered at 16:9 and 9:16; the camera reproduces their cover crop
