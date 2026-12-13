@@ -35,7 +35,7 @@ const EDGE_OUT = { start: 'bottom 70%', end: 'bottom top' };
 let maskCount = 0;
 
 /** Lays the word's centre-line strokes over the script span, baseline to baseline; the span's own glyphs turn transparent but stay as the accessible text. */
-const buildScript = (span: HTMLElement) => {
+export const buildScript = (span: HTMLElement) => {
   const word = WORDS[span.textContent?.trim() ?? ''];
   if (!word) return null;
 

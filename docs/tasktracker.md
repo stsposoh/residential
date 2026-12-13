@@ -43,7 +43,7 @@
   - AC: the page is fully readable with JS off.
   - Done 2026-12-13. Verified headless on the build: JS off at 1440 and 390 (no horizontal overflow, no failed requests), JS on: nav theme follows paper/ink sections, the form validates natively and never navigates (`method="dialog"`, no backend).
   - Static fallbacks live in the DOM: P1 hero, maquette notes as a list, chapter stops with circle photos, video-chain posters with captions, type table for Residences, amenity list, route list. `[data-js-only]` (filter chips) hides under `.no-js`.
-  - Colophon names no studio (spec had `[studio]`; no studio name in the project or the sibling demos). Contact uses the fictional 555-01xx range and an `.example` domain.
+  - Colophon names no studio (spec had `[studio]`; no studio name in the project or the sibling demos). 2026-12-13, user left it to me: it stays without a name until a real one is given. Contact uses the fictional 555-01xx range and an `.example` domain.
   - Files: `index.html`, `src/styles/page.css`, `src/ui/nav.ts`.
 - [x] 2.3 — Shared WebGL renderer + section-driven render switching; loader | Deps: 2.1
   - AC: one WebGL context; the canvas pauses when not visible.
@@ -121,8 +121,16 @@
   - `src/ui/amenities.ts`: from 1024 px the section is a 220svh sticky stage; six brass pins (ground dot, stem, numbered head, caps label) are projected from world anchors on every scroll update and stand up in sequence at the end of the rise. Hover, focus or tap opens the card (photo, title, line from the list item) bottom left under the heading, opening upward while the photo settles; the café opens first; Escape closes. The pins close as soon as the stage starts to scroll away.
   - Static path (narrow screens, reduced motion, no WebGL, JS off): `public/media/amenities-top.webp` (a render of this scene at CAM-TOP, 1140×880, 108 KB) with numbered marks, over the numbered list with photos.
   - Verified in Playwright at 1440×900 (rise, hover, keyboard focus, scroll back to the residences, hand-off to location) and 390×844 (static path).
-- [ ] 5.4 — Location hand-drawn map with self-drawing routes | Deps: 2.2
+- [x] 5.4 — Location hand-drawn map with self-drawing routes | Deps: 2.2
+  - Done 2026-12-13. `scripts/location-map.py` draws the district (river with flow strokes, the old docks' piers, a bridge, streets, Linden Park with trees and a path, metro, school, the hatched centre, the quarter in brass) as hand-wobbled ink lines and writes the SVG inline into `index.html` between the `map:start/end` markers (35 KB, visible with JS off). Labels are HTML over the map at percentage positions, so they keep their size; the map's line widths follow `--px`.
+  - `src/ui/location.ts`: at 70 % of the viewport the map draws itself layer by layer (~2 s), then the routes run out from the quarter nearest first (metro, park, riverfront, centre), each ending on a dot, its time written by the pen (strokes for "4 min", "7 min", "9 min", "12 min" traced into `script-words.json`; `buildScript` is now exported from `reveal.ts`) and the place fading in. Hovering a legend item steps the other routes back (CSS `:has`).
+  - Phones: the map keeps a readable scale (46rem) and pans sideways, opening on the quarter; the legend is two columns. Reduced motion: the finished map.
+  - Also fixed: the amenities' live stage changes the page height, so it now refreshes ScrollTrigger (triggers below it were off by 120svh).
+  - Verified in Playwright at 1440×900, 1024×768 and 390×844.
 - [ ] 5.5 — Book a viewing form (validation, success signature) + finale sketch-line dissolve + footer colophon | Deps: 2.2, 4.1
+
+- [ ] 5.6 — Foundry Tower window lights for the night scene (its facade has no panes the window mask picks up) | Deps: 5.2
+  - Decided 2026-12-13 (user left it to me): yes, the tower the residences face should light up like its neighbours.
 
 ## Phase 6: Hardening + finish
 - [ ] 6.1 — Mobile pass, reduced-motion path, no-WebGL fallback stills | Deps: Phase 5

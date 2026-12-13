@@ -19,6 +19,7 @@ import { initTimeline } from './scroll/timeline';
 import { runLoader } from './ui/loader';
 import { initNav } from './ui/nav';
 import { initAmenities } from './ui/amenities';
+import { initLocation } from './ui/location';
 import { initHeroIntro } from './ui/pen';
 import { initResidences } from './ui/residences';
 import { initReveals } from './ui/reveal';
@@ -57,6 +58,7 @@ initTriptych({ animate: !reducedMotion });
 initWays({ animate: !reducedMotion, gl: Boolean(renderer) });
 initResidences({ complex, animate: !reducedMotion });
 initAmenities({ complex, animate: !reducedMotion });
+initLocation({ animate: !reducedMotion });
 // a stalled pen download must not leave the hero blank: the intro falls back to its end state
 const penOrTimeout = Promise.race([pen, new Promise<null>((resolve) => setTimeout(() => resolve(null), INTRO_TIMEOUT_MS))]);
 const played = Promise.all([loaded, penOrTimeout]).then(([, handle]) => intro.play(handle));

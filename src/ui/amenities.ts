@@ -72,6 +72,8 @@ export const initAmenities = ({ complex, animate }: { complex: Promise<TopHandle
     layer.append(...pins, card);
     stage.append(layer);
     section.classList.add('is-live');
+    // the live stage is taller than the static section, so everything below it moves
+    ScrollTrigger.refresh();
 
     const canvas = document.querySelector<HTMLCanvasElement>('.gl-canvas');
     const points = ANCHORS.map((anchor) => new Vector3(...anchor));
