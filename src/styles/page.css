@@ -650,7 +650,7 @@ body:has(.hero.is-rippling) {
 @media (prefers-reduced-motion: no-preference) {
   /* overlaps the last screen of the materials, so the flight starts as soon as the place is lit */
   .js:not(.no-webgl) .courtyard {
-    min-height: 600svh;
+    min-height: 1200svh;
     margin-top: -100svh;
     padding: 0;
   }

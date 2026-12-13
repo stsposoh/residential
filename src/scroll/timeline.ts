@@ -149,15 +149,15 @@ const initMaterials = (section: HTMLElement, complex: Promise<ComplexHandle | nu
   });
 };
 
-// each stop shows while the camera passes its pose (COURT-1 at 0.4, 2 at 0.6, 3 at 0.8, LOBBY at 1): [fade in from, to, fade out from, to]
+// each stop shows while the camera passes its pose (after the street tour: COURT-1 at 0.6625, 2 at 0.775, 3 at 0.8875, LOBBY at 1): [fade in from, to, fade out from, to]
 const STOP_WINDOWS = [
-  [0.32, 0.37, 0.43, 0.48],
-  [0.52, 0.57, 0.63, 0.68],
-  [0.72, 0.77, 0.83, 0.88],
-  [0.89, 0.93, 0.96, 1],
+  [0.6, 0.63, 0.69, 0.72],
+  [0.71, 0.74, 0.8, 0.83],
+  [0.82, 0.85, 0.91, 0.94],
+  [0.93, 0.955, 0.98, 1],
 ];
 
-// the camera flies CAM-MATERIAL → COURT-1 → 2 → 3 → CAM-LOBBY-ENTRY, the last 3D frame before the film
+// the camera tours the streets, then flies COURT-1 → 2 → 3 → CAM-LOBBY-ENTRY, the last 3D frame before the film
 const initCourtyard = (section: HTMLElement, complex: Promise<ComplexHandle | null>, film: Film) => {
   const stops = [...section.querySelectorAll<HTMLElement>('.stop')];
   let progress = 0;
@@ -165,7 +165,7 @@ const initCourtyard = (section: HTMLElement, complex: Promise<ComplexHandle | nu
   const apply = () => {
     handle?.setFlight(progress);
     // waits for the materials line to scroll clear of the bottom of the frame
-    section.style.setProperty('--courtyard-intro', String(smoothstep(0.14, 0.2, progress) * (1 - smoothstep(0.26, 0.32, progress))));
+    section.style.setProperty('--courtyard-intro', String(smoothstep(0.1, 0.14, progress) * (1 - smoothstep(0.24, 0.28, progress))));
     stops.forEach((stop, index) => {
       const [inFrom, inTo, outFrom, outTo] = STOP_WINDOWS[index] ?? [2, 2, 2, 2];
       stop.style.setProperty('--stop-opacity', String(smoothstep(inFrom, inTo, progress) * (1 - smoothstep(outFrom, outTo, progress))));

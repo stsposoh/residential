@@ -1,6 +1,6 @@
 /**
  * @file: scene-complex.ts
- * @description: Complex pass: the city model as a white clay maquette on the ink ground, rising out of the dark into CAM-HERO (the hero photo's crop), orbiting CAM-ORBIT-A → B → C, materialising under an evening sun on the way to CAM-MATERIAL, then flying through the courtyard to CAM-LOBBY-ENTRY (the first frame of V1)
+ * @description: Complex pass: the city model as a white clay maquette on the ink ground, rising out of the dark into CAM-HERO (the hero photo's crop), orbiting CAM-ORBIT-A → B → C, materialising under an evening sun on the way to CAM-MATERIAL, then touring the streets and flying through the courtyard to CAM-LOBBY-ENTRY (the first frame of V1)
  * @dependencies: three, three/addons (GLTFLoader, MeshoptDecoder, RoomEnvironment), ./renderer, ./materials/clay, ../data/camera-rig.json, public/model/city.glb
  * @created: 2026-12-13
  */
@@ -53,8 +53,25 @@ const PATH_KEYS = ['CAM-HERO', 'CAM-ORBIT-A', 'CAM-ORBIT-B', 'CAM-ORBIT-C', 'CAM
 // share of the camera path that belongs to the orbit; the rest leads to CAM-MATERIAL
 const ORBIT_SHARE = 0.75;
 const COURT_KEYS = ['CAM-COURT-1', 'CAM-COURT-2', 'CAM-COURT-3', 'CAM-LOBBY-ENTRY'] as const;
-// the west wing (~90 m) stands between CAM-MATERIAL and the courtyard, so the flight clears its roof, then drops in
-const ROOF_CROSSING = { position: [-100, 115, -40], target: [-50, 0, 20], fov: 50 };
+// the street tour after the materials: over the north wing into the park, east along it, south down the east lane to the
+// south junction (the only street run with ≥ 15 m to the facades at mid-height), then up and round the courtyard on an
+// arc that keeps it in view, dropping in to CAM-COURT-1
+const TOUR: Pose[] = [
+  { position: [-60, 110, -150], target: [40, 20, -60], fov: 50 },
+  { position: [10, 55, -92], target: [100, 25, -86], fov: 50 },
+  { position: [44, 36, -86], target: [130, 25, -70], fov: 50 },
+  { position: [96, 32, -90], target: [140, 25, -30], fov: 50 },
+  { position: [134, 30, -60], target: [110, 25, 10], fov: 50 },
+  { position: [112, 30, -16], target: [50, 22, 40], fov: 50 },
+  { position: [64, 28, 20], target: [20, 22, 80], fov: 50 },
+  { position: [36, 28, 58], target: [-10, 35, 90], fov: 50 },
+  { position: [18, 40, 82], target: [-40, 20, 40], fov: 50 },
+  { position: [-5, 88, 60], target: [-50, 0, 10], fov: 50 },
+  { position: [-15, 95, -35], target: [-50, 0, 10], fov: 50 },
+  { position: [-72, 50, -28], target: [-45, 3, 25], fov: 50 },
+];
+// share of the section flown on the tour, at an even speed; the courtyard legs split the rest equally, one per stop
+const TOUR_SHARE = 0.55;
 
 // the wave starts in the courtyard; layers lag behind the front in metres
 const WAVE_CENTRE = new Vector3(-50, 0, 10);
@@ -124,22 +141,47 @@ export const createComplexScene = async () => {
   };
   setPath(0);
 
-  const flightPoses: Pose[] = [rig.poses['CAM-MATERIAL'], ROOF_CROSSING, ...COURT_KEYS.map((key) => rig.poses[key])];
+  const flightPoses: Pose[] = [rig.poses['CAM-MATERIAL'], ...TOUR, ...COURT_KEYS.map((key) => rig.poses[key])];
   const flightPath = new CatmullRomCurve3(flightPoses.map((item) => new Vector3().fromArray(item.position)), false, 'centripetal');
   const flightTargets = new CatmullRomCurve3(flightPoses.map((item) => new Vector3().fromArray(item.target)), false, 'centripetal');
   // CAM-MATERIAL keeps the orbit's field; the courtyard poses use the film's cover rule
   const flightFovs = flightPoses.map((item) => item.fov);
   let flightProgress = 0;
 
+  // curve parameter → distance along the tour, so scroll maps to an even speed there
+  const span = flightPoses.length - 1;
+  const tourEnd = TOUR.length / span;
+  const tourLengths = [0];
+  const sample = new Vector3();
+  const last = flightPath.getPoint(0);
+  for (let step = 1; step <= 600; step += 1) {
+    flightPath.getPoint((step / 600) * tourEnd, sample);
+    tourLengths.push(tourLengths[step - 1] + sample.distanceTo(last));
+    last.copy(sample);
+  }
+  const toCurve = (progress: number) => {
+    if (progress >= TOUR_SHARE) return tourEnd + ((progress - TOUR_SHARE) / (1 - TOUR_SHARE)) * (1 - tourEnd);
+    const distance = (progress / TOUR_SHARE) * tourLengths[600];
+    let low = 0;
+    let high = 600;
+    while (high - low > 1) {
+      const mid = (low + high) >> 1;
+      if (tourLengths[mid] < distance) low = mid;
+      else high = mid;
+    }
+    const part = (distance - tourLengths[low]) / Math.max(tourLengths[high] - tourLengths[low], 1e-6);
+    return ((low + part) / 600) * tourEnd;
+  };
+
   const setFlight = (progress: number) => {
     flightProgress = MathUtils.clamp(progress, 0, 1);
-    const span = flightFovs.length - 1;
-    const segment = Math.min(Math.floor(flightProgress * span), span - 1);
-    const local = MathUtils.smoothstep(flightProgress * span - segment, 0, 1);
+    const t = toCurve(flightProgress);
+    const segment = Math.min(Math.floor(t * span), span - 1);
+    const local = MathUtils.smoothstep(t * span - segment, 0, 1);
     camera.fov = MathUtils.lerp(flightFovs[segment], flightFovs[segment + 1], local);
     camera.updateProjectionMatrix();
-    flightPath.getPoint(flightProgress, camera.position);
-    flightTargets.getPoint(flightProgress, target);
+    flightPath.getPoint(t, camera.position);
+    flightTargets.getPoint(t, target);
     camera.lookAt(target);
     camera.updateMatrixWorld();
   };
@@ -222,7 +264,10 @@ export const createComplexScene = async () => {
       // wider than the photo: cover crops top and bottom, so the vertical field narrows
       heroFov = coverFov(pose.fov, photoAspect, aspect);
       orbitFov = Math.max(heroFov, Math.min(MAX_ORBIT_FOV, MathUtils.radToDeg(2 * Math.atan(Math.tan(MathUtils.degToRad(MIN_ORBIT_HFOV / 2)) / aspect))));
-      flightFovs.splice(0, flightFovs.length, orbitFov, ...flightPoses.slice(1).map((item) => coverFov(item.fov, FILM_ASPECT, aspect)));
+      // the tour keeps the orbit's wider field on narrow screens; the courtyard poses narrow to the film's crop
+      const tourFovs = TOUR.map((item) => Math.max(coverFov(item.fov, FILM_ASPECT, aspect), orbitFov));
+      const courtFovs = flightPoses.slice(1 + TOUR.length).map((item) => coverFov(item.fov, FILM_ASPECT, aspect));
+      flightFovs.splice(0, flightFovs.length, orbitFov, ...tourFovs, ...courtFovs);
       camera.aspect = aspect;
       if (flightProgress > 0) setFlight(flightProgress);
       else setPath(pathProgress);
@@ -255,12 +300,12 @@ export const createComplexScene = async () => {
       wave.uLights.value = MathUtils.smoothstep(progress, 0.6, 0.95);
       setEvening(MathUtils.smoothstep(progress, 0.05, 0.75));
     },
-    /** 0–1 across CAM-MATERIAL → roof → CAM-COURT-1 → 2 → 3 → CAM-LOBBY-ENTRY, one equal share per leg; at 0 the materials path owns the camera */
+    /** 0–1 across CAM-MATERIAL → the street tour → CAM-COURT-1 → 2 → 3 → CAM-LOBBY-ENTRY; at 0 the materials path owns the camera */
     setFlight(progress: number) {
       if (progress > 0) {
         setFlight(progress);
-        // the window mask reads facade panels as panes at close range, so the lights go out on the drop into the courtyard
-        wave.uLights.value = 1 - MathUtils.smoothstep(progress, 0.2, 0.34);
+        // the window mask reads facade panels as panes at close range, so the lights go out as the camera comes down to the streets
+        wave.uLights.value = 1 - MathUtils.smoothstep(progress, 0.03, 0.12);
       } else if (flightProgress > 0) {
         flightProgress = 0;
         setPath(1);
