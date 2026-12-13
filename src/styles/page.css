@@ -459,7 +459,7 @@ body:has(.hero.is-rippling) {
   justify-items: center;
 }
 
-/* the maquette fades up from black behind the pinned manifesto, which then gives way to it */
+/* the maquette rises behind the pinned manifesto, which then gives way to it */
 @media (prefers-reduced-motion: no-preference) {
   .js:not(.no-webgl) .manifesto {
     min-height: 220svh;

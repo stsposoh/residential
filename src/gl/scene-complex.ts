@@ -1,6 +1,6 @@
 /**
  * @file: scene-complex.ts
- * @description: Complex pass: the city model as a white clay maquette on the ink ground, fading up from black at CAM-HERO (the hero photo's crop), orbiting CAM-ORBIT-A → B → C, materialising under an evening sun on the way to CAM-MATERIAL, then flying through the courtyard to CAM-LOBBY-ENTRY (the first frame of V1)
+ * @description: Complex pass: the city model as a white clay maquette on the ink ground, rising out of the dark into CAM-HERO (the hero photo's crop), orbiting CAM-ORBIT-A → B → C, materialising under an evening sun on the way to CAM-MATERIAL, then flying through the courtyard to CAM-LOBBY-ENTRY (the first frame of V1)
  * @dependencies: three, three/addons (GLTFLoader, MeshoptDecoder, RoomEnvironment), ./renderer, ./materials/clay, ../data/camera-rig.json, public/model/city.glb
  * @created: 2026-12-13
  */
@@ -41,6 +41,9 @@ const PHOTO_ASPECT = { landscape: 16 / 9, portrait: 9 / 16 };
 const FILM_ASPECT = 16 / 9;
 // must match the <source media> of the hero picture
 const PORTRAIT_QUERY = '(orientation: portrait) and (max-width: 767px)';
+
+// how far below its place the maquette starts, deep enough to sit under the bottom of the CAM-HERO frame
+const RISE = 260;
 
 const ORBIT_CENTRE = new Vector3(0, 25, 0);
 // the orbit keeps at least this horizontal field (degrees), within a vertical cap
@@ -197,13 +200,13 @@ export const createComplexScene = async () => {
   });
   scene.add(gltf.scene);
 
-  // fade from black as a full-screen ink veil over the frame
+  // a full-screen ink veil softens the first metres of the rise and dims the maquette under reduced motion
   const veilScene = new Scene();
   const veilCamera = new OrthographicCamera(-1, 1, 1, -1, 0, 1);
   const veil = new MeshBasicMaterial({ color: INK, transparent: true, depthTest: false, toneMapped: false });
   veilScene.add(new Mesh(new PlaneGeometry(2, 2), veil));
 
-  let reveal = 0;
+  let veilOpacity = 1;
 
   registerPass('complex', {
     layer: 'back',
@@ -223,8 +226,8 @@ export const createComplexScene = async () => {
       target.shadowMap.type = PCFShadowMap;
       target.toneMapping = ACESFilmicToneMapping;
       target.render(scene, camera);
-      if (reveal < 1) {
-        veil.opacity = 1 - reveal;
+      if (veilOpacity > 0) {
+        veil.opacity = veilOpacity;
         target.autoClear = false;
         target.render(veilScene, veilCamera);
         target.autoClear = true;
@@ -258,8 +261,11 @@ export const createComplexScene = async () => {
         wave.uLights.value = 1;
       }
     },
-    setReveal(next: number) {
-      reveal = MathUtils.clamp(next, 0, 1);
+    /** 0–1: the maquette rises from below the frame and settles at CAM-HERO; dim keeps a floor on the veil */
+    setReveal(next: number, dim = 0) {
+      const reveal = MathUtils.clamp(next, 0, 1);
+      gltf.scene.position.y = -RISE * (1 - reveal) ** 2;
+      veilOpacity = Math.max(1 - MathUtils.smoothstep(reveal, 0, 0.35), dim);
     },
   };
 };

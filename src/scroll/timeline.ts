@@ -19,7 +19,7 @@ interface InkHandle {
 interface ComplexHandle {
   camera: Camera;
   buildings: Mesh[];
-  setReveal(next: number): void;
+  setReveal(next: number, dim?: number): void;
   setOrbit(progress: number): void;
   setMaterialise(progress: number): void;
   setFlight(progress: number): void;
@@ -32,16 +32,17 @@ const smoothstep = (from: number, to: number, value: number) => {
   return t * t * (3 - 2 * t);
 };
 
-// reduced motion keeps the manifesto over a dimmed maquette
-const STATIC_REVEAL = 0.4;
+// reduced motion keeps the manifesto over a dimmed maquette in place
+const STATIC_DIM = 0.6;
 
-// the maquette rises from black first, then the manifesto steps aside for it
+// the maquette rises into frame from below first, then the manifesto steps aside for it
 const initManifesto = (section: HTMLElement, complex: Promise<ComplexHandle | null>, animate: boolean) => {
   let handle: ComplexHandle | null = null;
   let progress = animate ? 0 : 1;
   const apply = () => {
-    handle?.setReveal(animate ? smoothstep(0.2, 0.85, progress) : STATIC_REVEAL);
-    if (animate) section.style.setProperty('--manifesto-opacity', String(1 - smoothstep(0.3, 0.6, progress)));
+    if (animate) handle?.setReveal(smoothstep(0.2, 0.85, progress));
+    else handle?.setReveal(1, STATIC_DIM);
+    if (animate) section.style.setProperty('--manifesto-opacity', String(1 - smoothstep(0.28, 0.5, progress)));
   };
   complex.then((next) => {
     handle = next;

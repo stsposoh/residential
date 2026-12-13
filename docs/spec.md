@@ -82,7 +82,7 @@ Sequence, scroll-scrubbed after a short autoplay intro:
 
 #### 2. Maquette reveal + manifesto (pinned)
 - Under the ink, the Three.js scene renders the complex as a **white clay maquette**: matte, soft shadows, AO. It uses exactly the `CAM-HERO` pose, so the silhouette continues from the photo.
-- The maquette fades up from black.
+- The maquette rises into the CAM-HERO frame from below, out of the dark (a short ink veil softens the first metres).
 - Manifesto in display caps with a script accent: "EVERY HOME *begins as* A LINE."
 
 #### 3. The maquette (pinned, camera orbit)
