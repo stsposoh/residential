@@ -140,10 +140,12 @@
 - [x] Phase 5 review (2026-12-13): `reviewer` on the code, `impeccable-motion-reviewer` on captures. The motion-capture engine has no scroll step, so captures were made with a Playwright script in the same layout (`.impeccable/review/motion/`, git-ignored). Fixed: the scene state after leaving the residences (lighting, veil, night-window tween), double form submit, picking hidden floors, amenities going live without a page jump, Lenis before the render tick, amenities a11y (list kept visually hidden, pins described), floor picker on one Tab stop with arrows, Space during the intro, no city render under a full veil, finale targets at the canvas ratio and idle under reduced motion, reduced amenities covering the live scene, route dots popping in place, reduced finale held on its sketch lines (1, was 0.55), a soft top on the amenities scrim. Left as minor (demo scope): duplicated `smoothstep`, hand-copied route label positions and floor ranges, the hard-coded 1024 atlas size in `clay.ts`, the off-screen first plan draw, the nav-ink layout read.
 
 ## Phase 6: Hardening + finish
-- [ ] 6.1 — Mobile pass, reduced-motion path, no-WebGL fallback stills | Deps: Phase 5
+- [x] 6.1 — Mobile pass, reduced-motion path, no-WebGL fallback stills | Deps: Phase 5
   - AC: every section's content is visible in all three paths.
   - Dev-only, not a product bug: under the Vite dev server the CSS arrives after `load`, so ScrollTrigger measures unstyled sections, and with reduced motion (nothing refreshes later) the passes switch at the wrong places. The production build is fine (checked 2026-12-13: residences and finale active under reduced motion). Amenities still use the static path under reduced motion by choice.
-  - `/favicon.ico` is missing (404 in the console).
-- [ ] 6.2 — Performance pass against the budgets; Lighthouse desktop perf ≥ 70, a11y ≥ 95 | Deps: 6.1
-- [ ] 6.3 — Impeccable finish review (`impeccable-finish-reviewer`) → fixes → DESIGN.md via the documenter | Deps: 6.2
+  - Done 2026-12-13, light by the user's call (demo; mobile only has to not break): `public/favicon.svg` (brass AQ on ink) linked from index.html. A sanity sweep of all sections on the production build at 390×844 and at 1440×900 with WebGL off: no page errors, no horizontal overflow, the no-WebGL path shows every section's static content.
+- [-] 6.2 — Performance pass against the budgets; Lighthouse desktop perf ≥ 70, a11y ≥ 95 | Deps: 6.1
+  - Dropped 2026-12-13 by the user (demo scope).
+- [-] 6.3 — Impeccable finish review (`impeccable-finish-reviewer`) → fixes → DESIGN.md via the documenter | Deps: 6.2
   - AC: verdict `ship`.
+  - Dropped 2026-12-13 by the user (demo scope), DESIGN.md included.
