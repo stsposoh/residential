@@ -63,8 +63,9 @@
   - Done 2026-12-13. After signing, the offer and facts fade in; the lifted pen moves over the courtyard, a DOM drop and its blurred shadow start apart and meet at impact (drop scales 1.18 → 1), then `src/gl/fx/ripple.ts` (a quad over the photo box in the `hero` pass, under the pen) develops P1 from the impact: buildings at the front (mask), city and sky 0.14 box-heights behind, a thin ink rim on the front, decaying ring displacement behind it. The sketch is rasterised into the shader at impact and stays on top, fading to 0.35 where developed. When the front clears the box, the DOM `<img>` and SVG take over (photo sampled as raw sRGB, so the hand-off is seamless). Verified in Playwright MCP at 1440×900 and 390×844.
   - Layering change: the back canvas is now `z-index: -1` and `main` has no z-index, so `.hero__copy` can rise above the front canvas while the photo develops (the signature overlaps the photo).
   - Open: the page AC "name, offer and Book a viewing within 4 s of load" conflicts with the contract's "offer only after the signature": the offer is fully in at ≈ 5 s after the loader (name in the nav and the CTA are there from the start).
-- [ ] 3.3 — Ink-flood pass bottom→top on scroll, switching the page to dark | Deps: 3.2
+- [x] 3.3 — Ink-flood pass bottom→top on scroll, switching the page to dark | Deps: 3.2
   - AC: organic edge; reversible on scroll-up.
+  - Done: the hero pins for one viewport while `src/gl/fx/ink.ts` (inside the hero pass) floods it with a noisy, fingered front and a fibrous soak fringe; once covered the DOM hero turns ink. The nav flips to ink as the front reaches it. Reduced motion / no WebGL: no pin, the hero scrolls away. GL sizing now follows the canvas box (scrollbar excluded).
 
 ## Phase 4: 3D story
 - [ ] 4.1 — Maquette reveal at CAM-HERO + manifesto | Deps: 0.3, 3.3

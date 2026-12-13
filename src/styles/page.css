@@ -362,6 +362,14 @@
   transition: opacity 1.2s var(--ease-out);
 }
 
+.hero.is-inked {
+  background: var(--color-ink);
+}
+
+.hero.is-inked > * {
+  visibility: hidden;
+}
+
 .hero.is-intro:not(.is-lit) .hero__copy {
   color: var(--color-ink);
 }

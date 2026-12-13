@@ -25,10 +25,10 @@ const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matc
 const loaded = runLoader();
 initNav();
 const renderer = createRenderer();
-initTimeline();
 
 const intro = initHeroIntro({ animate: !reducedMotion && Boolean(renderer) });
 const pen = renderer && !reducedMotion ? createHeroPen(renderer).catch(() => null) : Promise.resolve(null);
+initTimeline({ ink: renderer && !reducedMotion ? pen.then((handle) => handle?.ink ?? null) : null });
 Promise.all([loaded, pen]).then(([, handle]) => intro.play(handle));
 
 if (!reducedMotion) {

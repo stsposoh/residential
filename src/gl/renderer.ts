@@ -22,7 +22,8 @@ const maxPixelRatio = () => (window.matchMedia('(max-width: 767px)').matches ? 1
 
 const resize = () => {
   if (!renderer) return;
-  const { innerWidth: width, innerHeight: height } = window;
+  // the canvas box excludes the scrollbar, window.innerWidth does not
+  const { clientWidth: width, clientHeight: height } = renderer.domElement;
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, maxPixelRatio()));
   renderer.setSize(width, height, false);
   passes.forEach((pass) => pass.resize?.(width, height));
@@ -63,7 +64,7 @@ export const createRenderer = (): WebGLRenderer | null => {
 
 export const registerPass = (name: string, pass: Pass): void => {
   passes.set(name, pass);
-  pass.resize?.(window.innerWidth, window.innerHeight);
+  if (renderer) pass.resize?.(renderer.domElement.clientWidth, renderer.domElement.clientHeight);
   syncVisibility();
 };
 

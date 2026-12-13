@@ -1,6 +1,6 @@
 /**
  * @file: hero-pen.ts
- * @description: Hero pass: the ripple that develops P1, then the black-lacquer fountain pen whose nib tip sits on a given screen point, with a soft shadow on the paper
+ * @description: Hero pass: the ripple that develops P1, the ink flood that covers it on scroll, and the black-lacquer fountain pen whose nib tip sits on a given screen point, with a soft shadow on the paper
  * @dependencies: three, three/addons (GLTFLoader, MeshoptDecoder, RoomEnvironment), ./renderer, public/model/pen.glb
  * @created: 2026-12-13
  */
@@ -24,6 +24,7 @@ import {
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { createInkFlood } from './fx/ink';
 import { createRipple } from './fx/ripple';
 import { registerPass } from './renderer';
 
@@ -90,9 +91,11 @@ export const createHeroPen = async (renderer: WebGLRenderer) => {
   const state: PenState = { x: 0, y: 0, angle: 0, lift: 1, visible: false };
 
   const ripple = createRipple();
+  const ink = createInkFlood();
 
   const resize = (nextWidth: number, nextHeight: number) => {
     ripple.resize(nextWidth, nextHeight);
+    ink.resize(nextWidth, nextHeight);
     width = nextWidth;
     height = nextHeight;
     camera.aspect = width / height;
@@ -125,6 +128,7 @@ export const createHeroPen = async (renderer: WebGLRenderer) => {
       target.autoClear = false;
       if (ripple.state.visible) ripple.render(target, time);
       target.render(scene, camera);
+      ink.render(target, time);
       target.autoClear = true;
     },
   });
@@ -134,5 +138,6 @@ export const createHeroPen = async (renderer: WebGLRenderer) => {
       Object.assign(state, next);
     },
     ripple,
+    ink,
   };
 };
