@@ -49,11 +49,16 @@ const complex = renderer
 initTimeline({ ink: renderer && !reducedMotion ? pen.then((handle) => handle?.ink ?? null) : null, complex, animate: !reducedMotion });
 // a stalled pen download must not leave the hero blank: the intro falls back to its end state
 const penOrTimeout = Promise.race([pen, new Promise<null>((resolve) => setTimeout(() => resolve(null), INTRO_TIMEOUT_MS))]);
-Promise.all([loaded, penOrTimeout]).then(([, handle]) => intro.play(handle));
+const played = Promise.all([loaded, penOrTimeout]).then(([, handle]) => intro.play(handle));
 
 if (!reducedMotion) {
   const lenis = new Lenis({ autoRaf: false });
   lenis.on('scroll', ScrollTrigger.update);
   gsap.ticker.add((time) => lenis.raf(time * 1000));
   gsap.ticker.lagSmoothing(0);
+  // the page holds still until the hero intro has played; stopped Lenis also clips native scroll
+  if (renderer) {
+    lenis.stop();
+    played.then(() => lenis.start());
+  }
 }

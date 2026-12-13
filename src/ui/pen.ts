@@ -167,7 +167,7 @@ export const initHeroIntro = ({ animate }: { animate: boolean }) => {
   const hero = document.querySelector<HTMLElement>('.hero');
   const media = hero?.querySelector<HTMLElement>('.hero__media');
   const title = hero?.querySelector<HTMLElement>('.hero__title');
-  if (!hero || !media || !title) return { play: () => undefined };
+  if (!hero || !media || !title) return { play: () => Promise.resolve() };
 
   const orientation = window.matchMedia(PORTRAIT_QUERY);
   const data = orientation.matches ? portrait : landscape;
@@ -193,18 +193,20 @@ export const initHeroIntro = ({ animate }: { animate: boolean }) => {
 
   if (!animate) {
     showEndState();
-    return { play: () => undefined };
+    return { play: () => Promise.resolve() };
   }
 
   hero.classList.add('is-intro');
   sketch.strokes.forEach(({ path }) => setDrawn(path, 0));
   sign.strokes.forEach((path) => setDrawn(path, 0));
 
-  const play = (pen: PenHandle | null) => {
+  const play = (pen: PenHandle | null): Promise<void> => {
     if (!pen) {
       showEndState();
-      return;
+      return Promise.resolve();
     }
+    let ended = () => {};
+    const done = new Promise<void>((resolve) => (ended = resolve));
 
     const outline = sketch.strokes.filter((stroke) => stroke.outline);
     const inner = sketch.strokes.filter((stroke) => !stroke.outline);
@@ -385,11 +387,13 @@ export const initHeroIntro = ({ animate }: { animate: boolean }) => {
       hero.classList.remove('is-rippling');
       pen.setState({ visible: false });
       pen.ripple.setState({ visible: false });
+      ended();
     };
     timeline.eventCallback('onComplete', finish);
 
     // the lines texture is ready long before impact: the sketch is finished while the pen signs
     timeline.call(loadSources, undefined, sketchEnd + 0.05);
+    return done;
   };
 
   return { play };
