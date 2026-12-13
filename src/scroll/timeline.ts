@@ -40,7 +40,7 @@ const initManifesto = (section: HTMLElement, complex: Promise<ComplexHandle | nu
   let handle: ComplexHandle | null = null;
   let progress = animate ? 0 : 1;
   const apply = () => {
-    if (animate) handle?.setReveal(smoothstep(0.2, 0.85, progress));
+    if (animate) handle?.setReveal(smoothstep(0.2, 0.95, progress));
     else handle?.setReveal(1, STATIC_DIM);
     if (animate) section.style.setProperty('--manifesto-opacity', String(1 - smoothstep(0.28, 0.5, progress)));
   };

@@ -512,8 +512,10 @@ body:has(.hero.is-rippling) {
 
 /* the orbit holds the stage while the notes draw themselves onto the maquette */
 @media (prefers-reduced-motion: no-preference) {
+  /* overlaps the manifesto's last screen, so the orbit starts as soon as the maquette has landed */
   .js:not(.no-webgl) .maquette {
     min-height: 450svh;
+    margin-top: -100svh;
     padding: 0;
   }
 
