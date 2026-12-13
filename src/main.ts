@@ -64,9 +64,26 @@ if (!reducedMotion) {
   lenis.on('scroll', ScrollTrigger.update);
   gsap.ticker.add((time) => lenis.raf(time * 1000));
   gsap.ticker.lagSmoothing(0);
-  // the page holds still until the hero intro has played; stopped Lenis also clips native scroll
+  // the page holds still until the hero intro has played: stopped Lenis swallows wheel and touch, the scroll keys are held
+  // here; a reload mid-page restores the position past the hero, and then nothing is held
   if (renderer) {
+    const scrollKeys = new Set(['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' ']);
+    const holdKeys = (event: KeyboardEvent) => {
+      const field = event.target instanceof HTMLElement && event.target.closest('input, textarea, select, [contenteditable]');
+      if (scrollKeys.has(event.key) && !field) event.preventDefault();
+    };
+    const release = () => {
+      window.removeEventListener('keydown', holdKeys);
+      window.removeEventListener('scroll', onRestore);
+      lenis.start();
+    };
+    const onRestore = () => {
+      if (window.scrollY > 0) release();
+    };
     lenis.stop();
-    played.then(() => lenis.start());
+    window.addEventListener('keydown', holdKeys);
+    window.addEventListener('scroll', onRestore, { passive: true });
+    onRestore();
+    played.then(release);
   }
 }

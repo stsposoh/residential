@@ -16,6 +16,11 @@ html {
   scrollbar-color: var(--color-ivory-muted) var(--color-ink);
 }
 
+/* a stopped Lenis clips the page, which also keeps the browser from restoring the scroll position on reload */
+html.lenis.lenis-stopped {
+  overflow: visible;
+}
+
 body {
   min-height: 100svh;
   background: var(--color-ink);
