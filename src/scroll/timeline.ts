@@ -5,8 +5,10 @@
  * @created: 2026-12-13
  */
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import type { Camera, Mesh } from 'three';
 import type { InkState } from '../gl/fx/ink';
 import { setActivePass } from '../gl/renderer';
+import { createAnnotations } from '../ui/annotations';
 import { refreshNavTheme } from '../ui/nav';
 
 interface InkHandle {
@@ -14,7 +16,10 @@ interface InkHandle {
 }
 
 interface ComplexHandle {
+  camera: Camera;
+  buildings: Mesh[];
   setReveal(next: number): void;
+  setOrbit(progress: number): void;
 }
 
 const smoothstep = (from: number, to: number, value: number) => {
@@ -87,6 +92,33 @@ const initFlood = (hero: HTMLElement, ink: Promise<InkHandle | null>) => {
   });
 };
 
+// the camera orbits A → B → C while the architect's notes draw on and off
+const initMaquette = (section: HTMLElement, complex: Promise<ComplexHandle | null>) => {
+  const stage = section.querySelector<HTMLElement>('.maquette__stage');
+  if (!stage) return;
+  let progress = 0;
+  let apply = (): void => undefined;
+  complex.then((handle) => {
+    if (!handle) return;
+    const notes = createAnnotations(stage, handle.camera, handle.buildings);
+    apply = () => {
+      handle.setOrbit(progress);
+      notes.update(progress);
+    };
+    apply();
+  });
+  ScrollTrigger.create({
+    trigger: section,
+    start: 'top top',
+    end: 'bottom bottom',
+    onUpdate: (self) => {
+      progress = self.progress;
+      apply();
+    },
+  });
+  window.addEventListener('resize', () => apply());
+};
+
 export const initTimeline = ({
   ink,
   complex,
@@ -100,6 +132,8 @@ export const initTimeline = ({
   if (hero && ink) initFlood(hero, ink);
   const manifesto = document.querySelector<HTMLElement>('.manifesto');
   if (manifesto && complex) initManifesto(manifesto, complex, animate);
+  const maquette = document.querySelector<HTMLElement>('.maquette');
+  if (maquette && complex && animate) initMaquette(maquette, complex);
 
   document.querySelectorAll<HTMLElement>('main > section').forEach((section) => {
     if (section === hero && ink) return;

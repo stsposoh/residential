@@ -70,8 +70,9 @@
 ## Phase 4: 3D story
 - [x] 4.1 — Maquette reveal at CAM-HERO + manifesto | Deps: 0.3, 3.3
   - Done: `src/gl/scene-complex.ts` (clay maquette on the ink ground, CAM-HERO with the hero photo's cover crop, warm key from camera-left, soft PCF shadows; no AO pass yet). city.glb loads on the first scroll or 6 s after the loader. The manifesto is a 220svh section with a sticky centre: the text holds over black, steps aside, and the maquette fades up from black. Reduced motion: no sticky span, the manifesto sits over a dimmed maquette. Phase 3 reviews (motion + code) done and fixed.
-- [ ] 4.2 — Orbit + 3D-anchored annotations | Deps: 4.1
+- [x] 4.2 — Orbit + 3D-anchored annotations | Deps: 4.1
   - AC: notes stay attached to their anchors during the orbit and hide when occluded or off-screen.
+  - Done: the maquette section (450svh, sticky stage) drives the camera along a spline through CAM-HERO → ORBIT-A → B → C in (azimuth, height, radius) about the centre; narrow screens widen to a ≥56° horizontal field after the hero pose. `src/ui/annotations.ts` projects five notes each update (two facade leaders found by raycast, a courtyard ring, a facade leader, a tower dimension line), draws them on over their scroll windows, and hides them when off-screen, facing away or occluded (throttled raycasts). Labels are paper tags that flip or clamp to stay on screen. On 390 px the kiln note never clears occlusion/off-screen, so phones see four notes.
 - [ ] 4.3 — Materialisation wave (layered) + evening lighting | Deps: 4.2
 - [ ] 4.4 — Courtyard spline flight + crossfade into the scrubbed one-shot V1 → V5 → V6a → V6b → V6b2 → V7 → V7b | Deps: 4.3, 1.4
 - [ ] 4.5 — Chapter stops on the flight (title → paragraph → circle photo, chapter dots) + hold-and-caption points on the video chain | Deps: 4.4, 5.0
