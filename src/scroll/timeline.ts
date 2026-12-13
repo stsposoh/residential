@@ -130,7 +130,8 @@ const initMaterials = (section: HTMLElement, complex: Promise<ComplexHandle | nu
   let progress = 0;
   let handle: ComplexHandle | null = null;
   const apply = () => {
-    section.style.setProperty('--materials-opacity', String(smoothstep(0.7, 0.9, progress)));
+    // gone before the flight takes over, so it never scrolls away over the moving scene
+    section.style.setProperty('--materials-opacity', String(smoothstep(0.62, 0.78, progress) * (1 - smoothstep(0.94, 1, progress))));
     handle?.setMaterialise(progress);
   };
   complex.then((next) => {
@@ -163,7 +164,8 @@ const initCourtyard = (section: HTMLElement, complex: Promise<ComplexHandle | nu
   let handle: ComplexHandle | null = null;
   const apply = () => {
     handle?.setFlight(progress);
-    section.style.setProperty('--courtyard-intro', String(1 - smoothstep(0.08, 0.16, progress)));
+    // waits for the materials line to scroll clear of the bottom of the frame
+    section.style.setProperty('--courtyard-intro', String(smoothstep(0.14, 0.2, progress) * (1 - smoothstep(0.26, 0.32, progress))));
     stops.forEach((stop, index) => {
       const [inFrom, inTo, outFrom, outTo] = STOP_WINDOWS[index] ?? [2, 2, 2, 2];
       stop.style.setProperty('--stop-opacity', String(smoothstep(inFrom, inTo, progress) * (1 - smoothstep(outFrom, outTo, progress))));

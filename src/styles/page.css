@@ -487,8 +487,10 @@ body:has(.hero.is-rippling) {
 
 /* the wave turns the clay back into the place; the line arrives once it has passed */
 @media (prefers-reduced-motion: no-preference) {
+  /* overlaps the orbit's last screen, so the wave starts as soon as the orbit ends */
   .js:not(.no-webgl) .materials {
     min-height: 350svh;
+    margin-top: -100svh;
     align-items: start;
     padding: 0;
   }
@@ -646,8 +648,10 @@ body:has(.hero.is-rippling) {
 
 /* the camera flies through the courtyard; each stop shows over the scene as the camera passes its pose */
 @media (prefers-reduced-motion: no-preference) {
+  /* overlaps the last screen of the materials, so the flight starts as soon as the place is lit */
   .js:not(.no-webgl) .courtyard {
     min-height: 600svh;
+    margin-top: -100svh;
     padding: 0;
   }
 
