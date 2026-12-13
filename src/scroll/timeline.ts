@@ -20,6 +20,7 @@ interface ComplexHandle {
   buildings: Mesh[];
   setReveal(next: number): void;
   setOrbit(progress: number): void;
+  setMaterialise(progress: number): void;
 }
 
 const smoothstep = (from: number, to: number, value: number) => {
@@ -119,6 +120,29 @@ const initMaquette = (section: HTMLElement, complex: Promise<ComplexHandle | nul
   window.addEventListener('resize', () => apply());
 };
 
+// the wave materialises the model on the way to CAM-MATERIAL; the line comes in once the place is lit
+const initMaterials = (section: HTMLElement, complex: Promise<ComplexHandle | null>) => {
+  let progress = 0;
+  let handle: ComplexHandle | null = null;
+  const apply = () => {
+    section.style.setProperty('--materials-opacity', String(smoothstep(0.7, 0.9, progress)));
+    handle?.setMaterialise(progress);
+  };
+  complex.then((next) => {
+    handle = next;
+    apply();
+  });
+  ScrollTrigger.create({
+    trigger: section,
+    start: 'top top',
+    end: 'bottom bottom',
+    onUpdate: (self) => {
+      progress = self.progress;
+      apply();
+    },
+  });
+};
+
 export const initTimeline = ({
   ink,
   complex,
@@ -134,6 +158,8 @@ export const initTimeline = ({
   if (manifesto && complex) initManifesto(manifesto, complex, animate);
   const maquette = document.querySelector<HTMLElement>('.maquette');
   if (maquette && complex && animate) initMaquette(maquette, complex);
+  const materials = document.querySelector<HTMLElement>('.materials');
+  if (materials && complex && animate) initMaterials(materials, complex);
 
   document.querySelectorAll<HTMLElement>('main > section').forEach((section) => {
     if (section === hero && ink) return;

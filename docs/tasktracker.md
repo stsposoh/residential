@@ -73,7 +73,8 @@
 - [x] 4.2 — Orbit + 3D-anchored annotations | Deps: 4.1
   - AC: notes stay attached to their anchors during the orbit and hide when occluded or off-screen.
   - Done: the maquette section (450svh, sticky stage) drives the camera along a spline through CAM-HERO → ORBIT-A → B → C in (azimuth, height, radius) about the centre; narrow screens widen to a ≥56° horizontal field after the hero pose. `src/ui/annotations.ts` projects five notes each update (two facade leaders found by raycast, a courtyard ring, a facade leader, a tower dimension line), draws them on over their scroll windows, and hides them when off-screen, facing away or occluded (throttled raycasts). Labels are paper tags that flip or clamp to stay on screen. On 390 px the kiln note never clears occlusion/off-screen, so phones see four notes.
-- [ ] 4.3 — Materialisation wave (layered) + evening lighting | Deps: 4.2
+- [x] 4.3 — Materialisation wave (layered) + evening lighting | Deps: 4.2
+  - Done: `src/gl/materials/clay.ts` patches each glTF material (onBeforeCompile) to mix clay → its own maps by a world-space wave from the courtyard (noisy, slanted front with a brass line). Layers lag the front: facades/brick → window atlas → ground, site and paving; window panes (blue-grey texels, clustered by UV cell) light warm at the end. The materials section (350svh, sticky) runs C → CAM-MATERIAL while the light turns evening (low warm sun, blue fill, ink haze fog, room-environment reflections). No bloom pass: window glow is emissive only. Scrolling back resets the wave.
 - [ ] 4.4 — Courtyard spline flight + crossfade into the scrubbed one-shot V1 → V5 → V6a → V6b → V6b2 → V7 → V7b | Deps: 4.3, 1.4
 - [ ] 4.5 — Chapter stops on the flight (title → paragraph → circle photo, chapter dots) + hold-and-caption points on the video chain | Deps: 4.4, 5.0
   - AC: the stops hold the camera or video frame; the dots jump to each stop; reduced motion shows static frames with the text.

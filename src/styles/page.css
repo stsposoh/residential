@@ -485,6 +485,31 @@ body:has(.hero.is-rippling) {
   list-style: none;
 }
 
+/* the wave turns the clay back into the place; the line arrives once it has passed */
+@media (prefers-reduced-motion: no-preference) {
+  .js:not(.no-webgl) .materials {
+    min-height: 350svh;
+    align-items: start;
+    padding: 0;
+  }
+
+  .js:not(.no-webgl) .materials__stage {
+    position: sticky;
+    top: 0;
+    display: grid;
+    align-content: end;
+    justify-items: center;
+    min-height: 100svh;
+    padding: var(--space-9) var(--gutter);
+  }
+
+  .js:not(.no-webgl) .materials .lead {
+    color: var(--color-ivory);
+    text-shadow: 0 1px 24px rgb(11 12 15 / 0.9);
+    opacity: var(--materials-opacity, 1);
+  }
+}
+
 /* the orbit holds the stage while the notes draw themselves onto the maquette */
 @media (prefers-reduced-motion: no-preference) {
   .js:not(.no-webgl) .maquette {

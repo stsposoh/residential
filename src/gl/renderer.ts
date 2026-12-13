@@ -79,3 +79,5 @@ export const setActivePass = (name: string | null): void => {
 };
 
 export const getActivePass = (): string | null => activeName;
+
+export const getRenderer = (): WebGLRenderer | null => renderer;
