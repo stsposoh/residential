@@ -202,6 +202,11 @@
   text-underline-offset: 0.5em;
 }
 
+/* drifting and counter-scaled media must not widen the page; clip, unlike hidden, keeps the sticky stages working */
+main {
+  overflow-x: clip;
+}
+
 /* section rhythm and headings */
 .section {
   padding: var(--space-10) var(--gutter);
