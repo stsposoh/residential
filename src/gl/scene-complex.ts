@@ -1,6 +1,6 @@
 /**
  * @file: scene-complex.ts
- * @description: Complex pass: the city model as a white clay maquette on the ink ground, fading up from black at CAM-HERO (the hero photo's crop), orbiting CAM-ORBIT-A → B → C, then materialising under an evening sun on the way to CAM-MATERIAL
+ * @description: Complex pass: the city model as a white clay maquette on the ink ground, fading up from black at CAM-HERO (the hero photo's crop), orbiting CAM-ORBIT-A → B → C, materialising under an evening sun on the way to CAM-MATERIAL, then flying through the courtyard to CAM-LOBBY-ENTRY (the first frame of V1)
  * @dependencies: three, three/addons (GLTFLoader, MeshoptDecoder, RoomEnvironment), ./renderer, ./materials/clay, ../data/camera-rig.json, public/model/city.glb
  * @created: 2026-12-13
  */
@@ -37,6 +37,8 @@ const GROUND_NODES = new Set(['terrain', 'roads', 'borders', 'markup']);
 const SHADOW_EXTENT = 240;
 // the hero photos were rendered at 16:9 and 9:16; the camera reproduces their cover crop
 const PHOTO_ASPECT = { landscape: 16 / 9, portrait: 9 / 16 };
+// the lobby clips are 16:9 at every size, so the flight frames as they do
+const FILM_ASPECT = 16 / 9;
 // must match the <source media> of the hero picture
 const PORTRAIT_QUERY = '(orientation: portrait) and (max-width: 767px)';
 
@@ -47,6 +49,9 @@ const MAX_ORBIT_FOV = 72;
 const PATH_KEYS = ['CAM-HERO', 'CAM-ORBIT-A', 'CAM-ORBIT-B', 'CAM-ORBIT-C', 'CAM-MATERIAL'] as const;
 // share of the camera path that belongs to the orbit; the rest leads to CAM-MATERIAL
 const ORBIT_SHARE = 0.75;
+const COURT_KEYS = ['CAM-COURT-1', 'CAM-COURT-2', 'CAM-COURT-3', 'CAM-LOBBY-ENTRY'] as const;
+// the west wing (~90 m) stands between CAM-MATERIAL and the courtyard, so the flight clears its roof, then drops in
+const ROOF_CROSSING = { position: [-100, 115, -40], target: [-50, 0, 20], fov: 50 };
 
 // the wave starts in the courtyard; layers lag behind the front in metres
 const WAVE_CENTRE = new Vector3(-50, 0, 10);
@@ -74,6 +79,10 @@ const toOrbit = ([x, y, z]: number[]) => {
   const dz = z - ORBIT_CENTRE.z;
   return new Vector3(Math.atan2(dx, dz), y, Math.hypot(dx, dz));
 };
+
+// vertical fov that keeps a frame rendered at poseFov and sourceAspect under a cover crop
+const coverFov = (poseFov: number, sourceAspect: number, aspect: number) =>
+  MathUtils.radToDeg(2 * Math.atan(Math.tan(MathUtils.degToRad(poseFov / 2)) * Math.min(1, sourceAspect / aspect)));
 
 const isGround = (object: Object3D) => {
   for (let node: Object3D | null = object; node; node = node.parent) {
@@ -111,6 +120,26 @@ export const createComplexScene = async () => {
     camera.updateMatrixWorld();
   };
   setPath(0);
+
+  const flightPoses: Pose[] = [rig.poses['CAM-MATERIAL'], ROOF_CROSSING, ...COURT_KEYS.map((key) => rig.poses[key])];
+  const flightPath = new CatmullRomCurve3(flightPoses.map((item) => new Vector3().fromArray(item.position)), false, 'centripetal');
+  const flightTargets = new CatmullRomCurve3(flightPoses.map((item) => new Vector3().fromArray(item.target)), false, 'centripetal');
+  // CAM-MATERIAL keeps the orbit's field; the courtyard poses use the film's cover rule
+  const flightFovs = flightPoses.map((item) => item.fov);
+  let flightProgress = 0;
+
+  const setFlight = (progress: number) => {
+    flightProgress = MathUtils.clamp(progress, 0, 1);
+    const span = flightFovs.length - 1;
+    const segment = Math.min(Math.floor(flightProgress * span), span - 1);
+    const local = MathUtils.smoothstep(flightProgress * span - segment, 0, 1);
+    camera.fov = MathUtils.lerp(flightFovs[segment], flightFovs[segment + 1], local);
+    camera.updateProjectionMatrix();
+    flightPath.getPoint(flightProgress, camera.position);
+    flightTargets.getPoint(flightProgress, target);
+    camera.lookAt(target);
+    camera.updateMatrixWorld();
+  };
 
   // low warm key from camera-left so the facades facing the viewer read as white clay; cool sky fill
   const sun = new DirectionalLight(0xfff4e6, 2.6);
@@ -182,11 +211,12 @@ export const createComplexScene = async () => {
       const aspect = width / height;
       const photoAspect = window.matchMedia(PORTRAIT_QUERY).matches ? PHOTO_ASPECT.portrait : PHOTO_ASPECT.landscape;
       // wider than the photo: cover crops top and bottom, so the vertical field narrows
-      const halfTan = Math.tan(MathUtils.degToRad(pose.fov / 2)) * Math.min(1, photoAspect / aspect);
-      heroFov = MathUtils.radToDeg(2 * Math.atan(halfTan));
+      heroFov = coverFov(pose.fov, photoAspect, aspect);
       orbitFov = Math.max(heroFov, Math.min(MAX_ORBIT_FOV, MathUtils.radToDeg(2 * Math.atan(Math.tan(MathUtils.degToRad(MIN_ORBIT_HFOV / 2)) / aspect))));
+      flightFovs.splice(0, flightFovs.length, orbitFov, ...flightPoses.slice(1).map((item) => coverFov(item.fov, FILM_ASPECT, aspect)));
       camera.aspect = aspect;
-      setPath(pathProgress);
+      if (flightProgress > 0) setFlight(flightProgress);
+      else setPath(pathProgress);
     },
     render(target) {
       target.shadowMap.enabled = true;
@@ -211,10 +241,22 @@ export const createComplexScene = async () => {
     /** 0–1 across C → CAM-MATERIAL: the wave, the windows and the evening */
     setMaterialise(progress: number) {
       // at 0 the orbit owns the camera; the wave and light still reset
-      if (progress > 0) setPath(ORBIT_SHARE + progress * (1 - ORBIT_SHARE));
+      if (progress > 0 && flightProgress <= 0) setPath(ORBIT_SHARE + progress * (1 - ORBIT_SHARE));
       wave.uWave.value = WAVE_REACH * MathUtils.smoothstep(progress, 0.08, 0.85);
       wave.uLights.value = MathUtils.smoothstep(progress, 0.6, 0.95);
       setEvening(MathUtils.smoothstep(progress, 0.05, 0.75));
+    },
+    /** 0–1 across CAM-MATERIAL → roof → CAM-COURT-1 → 2 → 3 → CAM-LOBBY-ENTRY, one equal share per leg; at 0 the materials path owns the camera */
+    setFlight(progress: number) {
+      if (progress > 0) {
+        setFlight(progress);
+        // the window mask reads facade panels as panes at close range, so the lights go out on the drop into the courtyard
+        wave.uLights.value = 1 - MathUtils.smoothstep(progress, 0.2, 0.34);
+      } else if (flightProgress > 0) {
+        flightProgress = 0;
+        setPath(1);
+        wave.uLights.value = 1;
+      }
     },
     setReveal(next: number) {
       reveal = MathUtils.clamp(next, 0, 1);

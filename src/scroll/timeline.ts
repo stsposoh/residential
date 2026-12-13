@@ -1,7 +1,7 @@
 /**
  * @file: timeline.ts
  * @description: Master section map: each section's data-gl names the WebGL pass shown while it holds the viewport centre; the hero pins while ink floods it
- * @dependencies: gsap/ScrollTrigger, ../gl/renderer, ../gl/fx/ink (InkState), ../ui/nav, index.html (main > section[data-gl], .hero)
+ * @dependencies: gsap/ScrollTrigger, ../gl/renderer, ../gl/fx/ink (InkState), ../ui/nav, ../ui/annotations, ../ui/film, index.html (main > section[data-gl], .hero)
  * @created: 2026-12-13
  */
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -9,6 +9,7 @@ import type { Camera, Mesh } from 'three';
 import type { InkState } from '../gl/fx/ink';
 import { setActivePass } from '../gl/renderer';
 import { createAnnotations } from '../ui/annotations';
+import { createFilm } from '../ui/film';
 import { refreshNavTheme } from '../ui/nav';
 
 interface InkHandle {
@@ -21,7 +22,10 @@ interface ComplexHandle {
   setReveal(next: number): void;
   setOrbit(progress: number): void;
   setMaterialise(progress: number): void;
+  setFlight(progress: number): void;
 }
+
+type Film = ReturnType<typeof createFilm>;
 
 const smoothstep = (from: number, to: number, value: number) => {
   const t = Math.min(Math.max((value - from) / (to - from), 0), 1);
@@ -143,6 +147,76 @@ const initMaterials = (section: HTMLElement, complex: Promise<ComplexHandle | nu
   });
 };
 
+// each stop shows while the camera passes its pose (COURT-1 at 0.4, 2 at 0.6, 3 at 0.8, LOBBY at 1): [fade in from, to, fade out from, to]
+const STOP_WINDOWS = [
+  [0.32, 0.37, 0.43, 0.48],
+  [0.52, 0.57, 0.63, 0.68],
+  [0.72, 0.77, 0.83, 0.88],
+  [0.89, 0.93, 0.96, 1],
+];
+
+// the camera flies CAM-MATERIAL → COURT-1 → 2 → 3 → CAM-LOBBY-ENTRY, the last 3D frame before the film
+const initCourtyard = (section: HTMLElement, complex: Promise<ComplexHandle | null>, film: Film) => {
+  const stops = [...section.querySelectorAll<HTMLElement>('.stop')];
+  let progress = 0;
+  let handle: ComplexHandle | null = null;
+  const apply = () => {
+    handle?.setFlight(progress);
+    section.style.setProperty('--courtyard-intro', String(1 - smoothstep(0.08, 0.16, progress)));
+    stops.forEach((stop, index) => {
+      const [inFrom, inTo, outFrom, outTo] = STOP_WINDOWS[index] ?? [2, 2, 2, 2];
+      stop.style.setProperty('--stop-opacity', String(smoothstep(inFrom, inTo, progress) * (1 - smoothstep(outFrom, outTo, progress))));
+    });
+    if (progress > 0.5) film.prepare();
+  };
+  complex.then((next) => {
+    handle = next;
+    apply();
+  });
+  ScrollTrigger.create({
+    trigger: section,
+    start: 'top top',
+    end: 'bottom bottom',
+    onUpdate: (self) => {
+      progress = self.progress;
+      apply();
+    },
+  });
+};
+
+const FILM_FADE_MS = 450;
+
+// the film crossfades in over CAM-LOBBY-ENTRY as soon as the flight ends, then scrubs with scroll
+const initArrival = (section: HTMLElement, film: Film) => {
+  let shown = false;
+  let timer = 0;
+  const show = (next: boolean) => {
+    shown = next;
+    film.setShown(next);
+    window.clearTimeout(timer);
+    // the 3D frame only has to last as long as the crossfade
+    if (next) timer = window.setTimeout(() => shown && setActivePass(null), FILM_FADE_MS);
+  };
+  ScrollTrigger.create({
+    trigger: section,
+    start: 'top bottom',
+    end: 'bottom bottom',
+    onUpdate: (self) => film.setProgress(self.progress),
+  });
+  ScrollTrigger.create({
+    trigger: section,
+    start: 'top bottom',
+    end: 'bottom top',
+    onEnter: () => show(true),
+    onEnterBack: () => show(true),
+    onLeave: () => show(false),
+    onLeaveBack: () => {
+      setActivePass(section.previousElementSibling instanceof HTMLElement ? (section.previousElementSibling.dataset.gl ?? null) : null);
+      show(false);
+    },
+  });
+};
+
 export const initTimeline = ({
   ink,
   complex,
@@ -160,9 +234,14 @@ export const initTimeline = ({
   if (maquette && complex && animate) initMaquette(maquette, complex);
   const materials = document.querySelector<HTMLElement>('.materials');
   if (materials && complex && animate) initMaterials(materials, complex);
+  const arrival = document.querySelector<HTMLElement>('.arrival');
+  const film = arrival && animate ? createFilm(arrival) : null;
+  const courtyard = document.querySelector<HTMLElement>('.courtyard');
+  if (courtyard && complex && animate && film) initCourtyard(courtyard, complex, film);
+  if (arrival && film) initArrival(arrival, film);
 
   document.querySelectorAll<HTMLElement>('main > section').forEach((section) => {
-    if (section === hero && ink) return;
+    if ((section === hero && ink) || (section === arrival && film)) return;
     ScrollTrigger.create({
       trigger: section,
       start: 'top center',
