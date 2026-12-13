@@ -24,6 +24,9 @@ export const wave = {
   uLights: { value: 0 },
   /** 0–1: more windows come on for the night scene, each at its own moment */
   uNight: { value: 0 },
+  /** world box of the residences tower, whose glass the default pane mask misses */
+  uTowerMin: { value: new Vector3() },
+  uTowerMax: { value: new Vector3() },
 };
 
 const BRASS = 'vec3(0.72, 0.55, 0.28)';
@@ -50,9 +53,16 @@ export const toClay = (source: MeshStandardMaterial, layer: ClayLayer) => {
         uniform vec3 uCentre;
         uniform float uLights;
         uniform float uNight;
+        uniform vec3 uTowerMin;
+        uniform vec3 uTowerMax;
         uniform vec3 uClay;
         uniform float uDelay;
         float clayHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+        // the tower's atlas glass: flat neutral grey (linear ~0.55), unlike the marble around it
+        float towerGlass(vec3 c) {
+          float l = dot(c, vec3(0.333));
+          return step(0.53, l) * step(l, 0.575) * step(abs(c.b - c.r), 0.012);
+        }
         float clayNoise(vec2 p) {
           vec2 i = floor(p);
           vec2 f = fract(p);
@@ -88,14 +98,31 @@ export const toClay = (source: MeshStandardMaterial, layer: ClayLayer) => {
         ${
           layer.windows
             ? `float pane = smoothstep(0.04, 0.09, sourceColor.b - sourceColor.r) * (1.0 - smoothstep(0.3, 0.42, dot(sourceColor, vec3(0.333))));
+        float glow = 1.0;
         #ifdef USE_MAP
         vec2 litCell = floor(vMapUv * vec2(6.0, 10.0));
         float litHash = clayHash(litCell);
         float lit = max(step(0.75, litHash), step(0.35, litHash) * step(clayHash(litCell + 17.3), uNight));
+        vec3 towerInside = step(uTowerMin, vClayWorld) * step(vClayWorld, uTowerMax);
+        if (towerInside.x * towerInside.y * towerInside.z > 0.0) {
+          // glass stays flat across its neighbours, marble does not
+          vec2 o = vec2(4.0 / 1024.0, 0.0);
+          float glass = towerGlass(sourceColor) * towerGlass(texture2D(map, vMapUv + o.xy).rgb) * towerGlass(texture2D(map, vMapUv - o.xy).rgb)
+            * towerGlass(texture2D(map, vMapUv + o.yx).rgb) * towerGlass(texture2D(map, vMapUv - o.yx).rgb);
+          // the atlas repeats, so the tower's windows switch by floor and bay in the world instead
+          vec2 towerCell = floor(vec2((vClayWorld.x + vClayWorld.z) / 3.0, vClayWorld.y / 3.3));
+          float towerHash = clayHash(towerCell + 41.0);
+          float towerLit = max(step(0.75, towerHash), step(0.35, towerHash) * step(clayHash(towerCell + 58.3), uNight));
+          pane = max(pane, glass);
+          lit = mix(lit, towerLit, glass);
+          // this glass is pale, so a lit pane drops its own grey and glows softer, each room a little different
+          glow = mix(1.0, 0.45 + 0.35 * clayHash(towerCell + 7.1), glass);
+          diffuseColor.rgb *= 1.0 - 0.85 * glass * towerLit * made * uLights;
+        }
         #else
         float lit = 0.0;
         #endif
-        totalEmissiveRadiance += ${WARM} * 2.4 * pane * lit * made * uLights;`
+        totalEmissiveRadiance += ${WARM} * 2.4 * glow * pane * lit * made * uLights;`
             : ''
         }`,
       );

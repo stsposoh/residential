@@ -253,6 +253,8 @@ export const createComplexScene = async () => {
     fog.far = MathUtils.lerp(4001, 1500, amount);
   };
   wave.uCentre.value.copy(WAVE_CENTRE);
+  wave.uTowerMin.value.copy(TOWER.min).addScalar(-0.5);
+  wave.uTowerMax.value.copy(TOWER.max).addScalar(0.5);
 
   const clayVersions = new Map<string, Material>();
   const toLayered = (source: MeshStandardMaterial, kind: keyof typeof LAYERS) => {
