@@ -183,7 +183,12 @@ export const createComplexScene = async () => {
   const clayVersions = new Map<string, Material>();
   const toLayered = (source: MeshStandardMaterial, kind: keyof typeof LAYERS) => {
     const key = `${source.uuid}:${kind}`;
-    if (!clayVersions.has(key)) clayVersions.set(key, toClay(source, LAYERS[kind]));
+    if (!clayVersions.has(key)) {
+      const material = toClay(source, LAYERS[kind]);
+      // glTF blend materials skip depth writes, so the far side of a building drew over its near wall
+      material.depthWrite = true;
+      clayVersions.set(key, material);
+    }
     return clayVersions.get(key)!;
   };
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
