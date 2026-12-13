@@ -1,0 +1,466 @@
+{
+ "tower": "Foundry Tower",
+ "floors": 28,
+ "units": [
+  {
+   "id": "2A",
+   "floor": 2,
+   "type": "2br",
+   "bedrooms": 2,
+   "area": 74,
+   "outdoor": "Garden",
+   "price": 551000,
+   "sold": true
+  },
+  {
+   "id": "2B",
+   "floor": 2,
+   "type": "3br",
+   "bedrooms": 3,
+   "area": 118,
+   "outdoor": "Garden",
+   "price": 830000,
+   "sold": true
+  },
+  {
+   "id": "3A",
+   "floor": 3,
+   "type": "3br",
+   "bedrooms": 3,
+   "area": 105,
+   "outdoor": "Garden",
+   "price": 782000,
+   "sold": false
+  },
+  {
+   "id": "4A",
+   "floor": 4,
+   "type": "1br",
+   "bedrooms": 1,
+   "area": 54,
+   "outdoor": "Loggia",
+   "price": 430000,
+   "sold": true
+  },
+  {
+   "id": "4B",
+   "floor": 4,
+   "type": "2br",
+   "bedrooms": 2,
+   "area": 80,
+   "outdoor": "Loggia",
+   "price": 585000,
+   "sold": false
+  },
+  {
+   "id": "5A",
+   "floor": 5,
+   "type": "2br",
+   "bedrooms": 2,
+   "area": 74,
+   "outdoor": "Loggia",
+   "price": 570000,
+   "sold": true
+  },
+  {
+   "id": "5B",
+   "floor": 5,
+   "type": "studio",
+   "bedrooms": 0,
+   "area": 32,
+   "outdoor": "Loggia",
+   "price": 321000,
+   "sold": true
+  },
+  {
+   "id": "6A",
+   "floor": 6,
+   "type": "studio",
+   "bedrooms": 0,
+   "area": 33,
+   "outdoor": "Loggia",
+   "price": 330000,
+   "sold": false
+  },
+  {
+   "id": "7A",
+   "floor": 7,
+   "type": "1br",
+   "bedrooms": 1,
+   "area": 52,
+   "outdoor": "Loggia",
+   "price": 437000,
+   "sold": false
+  },
+  {
+   "id": "7B",
+   "floor": 7,
+   "type": "2br",
+   "bedrooms": 2,
+   "area": 74,
+   "outdoor": "Loggia",
+   "price": 584000,
+   "sold": false
+  },
+  {
+   "id": "8A",
+   "floor": 8,
+   "type": "2br",
+   "bedrooms": 2,
+   "area": 83,
+   "outdoor": "Loggia",
+   "price": 624000,
+   "sold": false
+  },
+  {
+   "id": "8B",
+   "floor": 8,
+   "type": "studio",
+   "bedrooms": 0,
+   "area": 38,
+   "outdoor": "Loggia",
+   "price": 366000,
+   "sold": true
+  },
+  {
+   "id": "9A",
+   "floor": 9,
+   "type": "studio",
+   "bedrooms": 0,
+   "area": 34,
+   "outdoor": "Loggia",
+   "price": 347000,
+   "sold": false
+  },
+  {
+   "id": "9B",
+   "floor": 9,
+   "type": "1br",
+   "bedrooms": 1,
+   "area": 50,
+   "outdoor": "Loggia",
+   "price": 437000,
+   "sold": true
+  },
+  {
+   "id": "10A",
+   "floor": 10,
+   "type": "1br",
+   "bedrooms": 1,
+   "area": 59,
+   "outdoor": "Loggia",
+   "price": 484000,
+   "sold": false
+  },
+  {
+   "id": "10B",
+   "floor": 10,
+   "type": "2br",
+   "bedrooms": 2,
+   "area": 77,
+   "outdoor": "Loggia",
+   "price": 615000,
+   "sold": false
+  },
+  {
+   "id": "11A",
+   "floor": 11,
+   "type": "2br",
+   "bedrooms": 2,
+   "area": 92,
+   "outdoor": "Loggia",
+   "price": 680000,
+   "sold": true
+  },
+  {
+   "id": "11B",
+   "floor": 11,
+   "type": "studio",
+   "bedrooms": 0,
+   "area": 33,
+   "outdoor": "Loggia",
+   "price": 349000,
+   "sold": false
+  },
+  {
+   "id": "12A",
+   "floor": 12,
+   "type": "studio",
+   "bedrooms": 0,
+   "area": 34,
+   "outdoor": "Loggia",
+   "price": 359000,
+   "sold": false
+  },
+  {
+   "id": "13A",
+   "floor": 13,
+   "type": "2br",
+   "bedrooms": 2,
+   "area": 72,
+   "outdoor": "Loggia",
+   "price": 615000,
+   "sold": false
+  },
+  {
+   "id": "13B",
+   "floor": 13,
+   "type": "3br",
+   "bedrooms": 3,
+   "area": 123,
+   "outdoor": "Loggia",
+   "price": 965000,
+   "sold": false
+  },
+  {
+   "id": "14A",
+   "floor": 14,
+   "type": "3br",
+   "bedrooms": 3,
+   "area": 112,
+   "outdoor": "Loggia",
+   "price": 920000,
+   "sold": true
+  },
+  {
+   "id": "14B",
+   "floor": 14,
+   "type": "1br",
+   "bedrooms": 1,
+   "area": 61,
+   "outdoor": "Loggia",
+   "price": 515000,
+   "sold": false
+  },
+  {
+   "id": "15A",
+   "floor": 15,
+   "type": "1br",
+   "bedrooms": 1,
+   "area": 57,
+   "outdoor": "Loggia",
+   "price": 501000,
+   "sold": true
+  },
+  {
+   "id": "16A",
+   "floor": 16,
+   "type": "2br",
+   "bedrooms": 2,
+   "area": 75,
+   "outdoor": "Loggia",
+   "price": 647000,
+   "sold": false
+  },
+  {
+   "id": "16B",
+   "floor": 16,
+   "type": "3br",
+   "bedrooms": 3,
+   "area": 107,
+   "outdoor": "Loggia",
+   "price": 913000,
+   "sold": false
+  },
+  {
+   "id": "17A",
+   "floor": 17,
+   "type": "3br",
+   "bedrooms": 3,
+   "area": 113,
+   "outdoor": "Loggia",
+   "price": 954000,
+   "sold": true
+  },
+  {
+   "id": "17B",
+   "floor": 17,
+   "type": "1br",
+   "bedrooms": 1,
+   "area": 51,
+   "outdoor": "Loggia",
+   "price": 481000,
+   "sold": false
+  },
+  {
+   "id": "18A",
+   "floor": 18,
+   "type": "1br",
+   "bedrooms": 1,
+   "area": 53,
+   "outdoor": "Loggia",
+   "price": 496000,
+   "sold": false
+  },
+  {
+   "id": "18B",
+   "floor": 18,
+   "type": "2br",
+   "bedrooms": 2,
+   "area": 89,
+   "outdoor": "Loggia",
+   "price": 719000,
+   "sold": false
+  },
+  {
+   "id": "19A",
+   "floor": 19,
+   "type": "2br",
+   "bedrooms": 2,
+   "area": 82,
+   "outdoor": "Loggia",
+   "price": 697000,
+   "sold": false
+  },
+  {
+   "id": "19B",
+   "floor": 19,
+   "type": "3br",
+   "bedrooms": 3,
+   "area": 121,
+   "outdoor": "Loggia",
+   "price": 1015000,
+   "sold": false
+  },
+  {
+   "id": "20A",
+   "floor": 20,
+   "type": "3br",
+   "bedrooms": 3,
+   "area": 116,
+   "outdoor": "Loggia",
+   "price": 999000,
+   "sold": false
+  },
+  {
+   "id": "20B",
+   "floor": 20,
+   "type": "1br",
+   "bedrooms": 1,
+   "area": 54,
+   "outdoor": "Loggia",
+   "price": 511000,
+   "sold": false
+  },
+  {
+   "id": "21A",
+   "floor": 21,
+   "type": "1br",
+   "bedrooms": 1,
+   "area": 51,
+   "outdoor": "Loggia",
+   "price": 501000,
+   "sold": false
+  },
+  {
+   "id": "22A",
+   "floor": 22,
+   "type": "2br",
+   "bedrooms": 2,
+   "area": 78,
+   "outdoor": "Loggia",
+   "price": 700000,
+   "sold": true
+  },
+  {
+   "id": "22B",
+   "floor": 22,
+   "type": "3br",
+   "bedrooms": 3,
+   "area": 127,
+   "outdoor": "Loggia",
+   "price": 1078000,
+   "sold": true
+  },
+  {
+   "id": "23A",
+   "floor": 23,
+   "type": "3br",
+   "bedrooms": 3,
+   "area": 113,
+   "outdoor": "Loggia",
+   "price": 1012000,
+   "sold": false
+  },
+  {
+   "id": "23B",
+   "floor": 23,
+   "type": "1br",
+   "bedrooms": 1,
+   "area": 54,
+   "outdoor": "Loggia",
+   "price": 526000,
+   "sold": false
+  },
+  {
+   "id": "24A",
+   "floor": 24,
+   "type": "1br",
+   "bedrooms": 1,
+   "area": 57,
+   "outdoor": "Loggia",
+   "price": 547000,
+   "sold": false
+  },
+  {
+   "id": "25A",
+   "floor": 25,
+   "type": "2br",
+   "bedrooms": 2,
+   "area": 71,
+   "outdoor": "Loggia",
+   "price": 689000,
+   "sold": false
+  },
+  {
+   "id": "25B",
+   "floor": 25,
+   "type": "3br",
+   "bedrooms": 3,
+   "area": 112,
+   "outdoor": "Loggia",
+   "price": 1026000,
+   "sold": false
+  },
+  {
+   "id": "26A",
+   "floor": 26,
+   "type": "3br",
+   "bedrooms": 3,
+   "area": 108,
+   "outdoor": "Loggia",
+   "price": 1013000,
+   "sold": true
+  },
+  {
+   "id": "26B",
+   "floor": 26,
+   "type": "1br",
+   "bedrooms": 1,
+   "area": 49,
+   "outdoor": "Loggia",
+   "price": 514000,
+   "sold": true
+  },
+  {
+   "id": "27A",
+   "floor": 27,
+   "type": "penthouse",
+   "bedrooms": 4,
+   "area": 215,
+   "outdoor": "Terrace",
+   "price": 2074000,
+   "sold": true
+  },
+  {
+   "id": "28A",
+   "floor": 28,
+   "type": "penthouse",
+   "bedrooms": 4,
+   "area": 203,
+   "outdoor": "Terrace",
+   "price": 2047000,
+   "sold": false
+  }
+ ]
+}

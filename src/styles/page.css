@@ -1153,6 +1153,269 @@ body:has(.hero.is-rippling) {
   font-size: var(--text-lg);
 }
 
+/* the night tower stays put on the canvas while this column scrolls over it; the tower sits left of it on wide screens */
+.residences__column {
+  max-width: 40rem;
+}
+
+.residences.is-over-floor {
+  cursor: pointer;
+}
+
+.picker {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  grid-template-areas:
+    'stack panel'
+    'stack plan';
+  gap: var(--space-5) var(--space-6);
+  margin-block: var(--space-6) var(--space-8);
+}
+
+.floor-panel {
+  grid-area: panel;
+}
+
+/* the floor stack doubles as the tower diagram */
+.tower {
+  grid-area: stack;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 5rem;
+}
+
+.tower__floor {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 1.15rem;
+  padding: 0 var(--space-2);
+  border: var(--rule) solid color-mix(in srgb, var(--color-ivory) 16%, transparent);
+  background: transparent;
+  color: var(--fg-muted);
+  font-size: 0.6875rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  cursor: pointer;
+  transition: border-color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+}
+
+.tower__floor[data-available='0'] {
+  color: color-mix(in srgb, var(--fg-muted) 55%, transparent);
+}
+
+.tower__floor:hover,
+.tower__floor.is-hover {
+  border-color: var(--color-brass);
+  color: var(--fg);
+}
+
+.tower__floor[aria-pressed='true'] {
+  border-color: var(--color-brass);
+  background: var(--color-brass);
+  color: var(--color-ink);
+}
+
+.tower__floor:focus-visible {
+  outline: var(--rule) solid var(--color-brass);
+  outline-offset: 2px;
+}
+
+.tower__floor:disabled {
+  border-style: dashed;
+  cursor: default;
+}
+
+.tower__dots {
+  color: var(--color-brass);
+  letter-spacing: 0.1em;
+}
+
+.tower__floor[aria-pressed='true'] .tower__dots {
+  color: var(--color-ink);
+}
+
+.floor-panel__title {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  text-transform: uppercase;
+}
+
+.floor-panel__summary {
+  margin-block: var(--space-1) var(--space-4);
+  color: var(--fg-muted);
+  font-size: var(--text-sm);
+}
+
+.units {
+  display: grid;
+  padding: 0;
+  list-style: none;
+}
+
+.unit {
+  display: grid;
+  grid-template-columns: 3rem 1fr auto auto;
+  gap: var(--space-4);
+  align-items: baseline;
+  width: 100%;
+  padding: var(--space-3) 0;
+  border: 0;
+  border-block-end: var(--rule) solid color-mix(in srgb, var(--color-brass) 35%, transparent);
+  background: transparent;
+  color: var(--fg);
+  font-size: var(--text-sm);
+  text-align: start;
+  cursor: pointer;
+}
+
+.unit__id {
+  font-family: var(--font-display);
+  font-size: var(--text-base);
+}
+
+.unit__area,
+.unit__price {
+  color: var(--fg-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.unit[aria-pressed='true'] .unit__id,
+.unit[aria-pressed='true'] .unit__type {
+  color: var(--color-brass);
+}
+
+.unit:hover .unit__type {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.unit:focus-visible {
+  outline: var(--rule) solid var(--color-brass);
+  outline-offset: 2px;
+}
+
+.unit.is-taken {
+  color: var(--fg-muted);
+  cursor: default;
+}
+
+.unit.is-taken:hover .unit__type {
+  text-decoration: none;
+}
+
+.unit.is-taken .unit__price {
+  padding: 0 var(--space-2);
+  border: var(--rule) solid currentColor;
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-ui);
+  text-transform: uppercase;
+}
+
+.plan {
+  grid-area: plan;
+}
+
+.plan svg {
+  width: 100%;
+  height: auto;
+  max-height: 26rem;
+  overflow: visible;
+}
+
+.plan path {
+  fill: none;
+  stroke: var(--color-ivory);
+  stroke-linecap: square;
+}
+
+.plan__outer path {
+  stroke-width: calc(2.5 * var(--px));
+}
+
+.plan__walls path {
+  stroke-width: calc(1.5 * var(--px));
+}
+
+.plan__fittings path {
+  stroke-width: calc(0.75 * var(--px));
+  opacity: 0.55;
+}
+
+.plan__outdoor path {
+  stroke: var(--color-brass);
+  stroke-width: var(--px);
+  stroke-dasharray: calc(4 * var(--px)) calc(4 * var(--px));
+}
+
+.plan__labels text {
+  fill: var(--fg-muted);
+  font-family: var(--font-body);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.plan__labels .plan__area {
+  fill: var(--color-brass);
+  text-transform: none;
+}
+
+.plan__caption {
+  margin-block-start: var(--space-3);
+  color: var(--fg-muted);
+  font-size: var(--text-sm);
+}
+
+@media (max-width: 767px) {
+  .picker {
+    grid-template-rows: auto auto;
+    grid-template-areas:
+      'stack panel'
+      'plan plan';
+  }
+
+  .unit {
+    grid-template-columns: 2.5rem 1fr auto;
+    grid-template-areas:
+      'id type price'
+      'id area price';
+    row-gap: var(--space-1);
+  }
+
+  .unit__id {
+    grid-area: id;
+  }
+
+  .unit__type {
+    grid-area: type;
+  }
+
+  .unit__area {
+    grid-area: area;
+  }
+
+  .unit__price {
+    grid-area: price;
+    align-self: center;
+  }
+}
+
+@media (min-width: 1024px) {
+  .js:not(.no-webgl) .residences {
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .js:not(.no-webgl) .residences__column {
+    width: min(40rem, 46vw);
+    padding: var(--space-7);
+    background: rgb(26 20 17 / 0.72);
+    backdrop-filter: blur(8px);
+  }
+}
+
 /* amenities */
 .amenities__list {
   display: grid;

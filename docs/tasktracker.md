@@ -109,8 +109,13 @@
   - Videos play only while intersecting the viewport (all widths). Phones get a flat scroll-snap carousel. Reduced motion: the static grid with posters.
   - "See residences" dispatches `residences:collection` with garden / city / sky and scrolls to #residences; the filter that consumes it comes with 5.2.
   - Verified in Playwright at 1440×900 and 390×844.
-- [ ] 5.2 — Residences: night scene, floor picking, unit list, filter, self-drawing plans | Deps: 4.3
+- [x] 5.2 — Residences: night scene, floor picking, unit list, filter, self-drawing plans | Deps: 4.3
   - AC: works with mouse, touch and keyboard (floor list as a fallback control).
+  - Done 2026-12-13. Foundry Tower is the model's `Cube` (167–188 × −88…−11 m, 92.4 m high), the tower CAM-NIGHT faces; it is split into 28 floors of 3.3 m (L = lobby and café, homes on 2–28). `scene-complex.ts`: `setResidences` puts the camera on CAM-NIGHT (shifted left on wide screens with a view offset, widened on narrow ones), completes the wave and turns the evening into moonlight; `setNightWindows` brings on more windows, each at its own moment (`uNight` in `clay.ts`); invisible per-floor boxes for `pickFloor` and two brass bands (hover, chosen) drawn through whatever stands in front, so the low floors behind the neighbouring block still show. Scrolling back hands the camera and the evening back to the flight.
+  - `src/ui/residences.ts`: a floor stack (28 → L, dots for available homes; it is the tower diagram on phones), the homes on the chosen floor filtered by the type chips (a filter with nothing on the floor moves to the nearest floor that has one), taken homes marked and not selectable, and a plan that draws itself (outer wall, partitions, fittings, then outdoor space and labelled rooms) from `src/data/plans.ts` (five synthetic plans). Data: `src/data/residences.json`, 46 homes, 16 taken. Hover and click on the 3D tower pick floors on desktop; the stack works with touch and keyboard. "See residences" on the ways panels picks a floor of that collection (garden 1–3, city 4–12, sky 13+).
+  - From 1024 px the panel sits right over the moonlit tower (ink at 72 % with a blur); below, the 3D stays under the ink veil and the stack is the diagram. The home-types table stays below as the static summary.
+  - Known: Foundry Tower's own facade has no panes the window mask picks up, so its windows stay dark while the neighbours light up. Amenities (5.3) still shows this night frame until its own camera exists.
+  - Verified in Playwright at 1440×900 and 390×844 (hover, click, filter, keyboard, collection link, scroll back to the courtyard).
 - [ ] 5.3 — Amenities top-down with pins and cards | Deps: 4.3, 1.4
 - [ ] 5.4 — Location hand-drawn map with self-drawing routes | Deps: 2.2
 - [ ] 5.5 — Book a viewing form (validation, success signature) + finale sketch-line dissolve + footer colophon | Deps: 2.2, 4.1

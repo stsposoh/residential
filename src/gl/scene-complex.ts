@@ -6,11 +6,16 @@
  */
 import {
   ACESFilmicToneMapping,
+  BoxGeometry,
   CatmullRomCurve3,
   Color,
   DirectionalLight,
+  EdgesGeometry,
   Fog,
+  Group,
   HemisphereLight,
+  LineBasicMaterial,
+  LineSegments,
   MathUtils,
   Mesh,
   type Material,
@@ -22,7 +27,9 @@ import {
   PerspectiveCamera,
   PlaneGeometry,
   PMREMGenerator,
+  Raycaster,
   Scene,
+  Vector2,
   Vector3,
 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -96,6 +103,16 @@ const SITE_MATERIALS = new Set(['material_5', 'material_6']);
 const DAY = { sun: new Vector3(-120, 240, 330), sunColor: new Color(0xfff4e6), sunIntensity: 2.6, sky: new Color(0xe4e9f2), ground: new Color(0x4a443c), fill: 1.6 };
 const EVENING = { sun: new Vector3(-330, 55, -360), sunColor: new Color(0xff9a50), sunIntensity: 3.2, sky: new Color(0x3b4f86), ground: new Color(0x2a2420), fill: 0.55 };
 const FOG = new Color(0x161a24);
+// moonlight from behind CAM-NIGHT; the windows carry the scene
+const NIGHT = { sun: new Vector3(520, 260, 80), sunColor: new Color(0x9fb2e0), sunIntensity: 0.6, sky: new Color(0x1d2742), ground: new Color(0x0e0c0b), fill: 0.4 };
+
+// Foundry Tower, the one CAM-NIGHT faces: 28 floors of 3.3 m over its footprint
+const TOWER = { min: new Vector3(167.3, 0, -87.5), max: new Vector3(187.7, 92.4, -10.6), floors: 28 };
+const BAND = 0xb89b5e;
+// on wide screens the tower sits left of centre, clear of the residences panel
+const NIGHT_SHIFT = 0.16;
+// narrow screens widen to this horizontal field so the whole face stays in frame
+const NIGHT_MIN_HFOV = 34;
 
 type Pose = { position: number[]; target: number[]; fov: number };
 
@@ -254,6 +271,66 @@ export const createComplexScene = async () => {
   });
   scene.add(gltf.scene);
 
+  // invisible per-floor volumes for picking, and brass bands that show the hovered and the chosen floor through
+  // whatever stands in front of the tower
+  const floorHeight = (TOWER.max.y - TOWER.min.y) / TOWER.floors;
+  const footprint = new Vector3().subVectors(TOWER.max, TOWER.min);
+  const towerCentre = new Vector3().addVectors(TOWER.min, TOWER.max).multiplyScalar(0.5);
+  const floorVolumes = new Group();
+  const volumeGeometry = new BoxGeometry(footprint.x, floorHeight, footprint.z);
+  const volumeMaterial = new MeshBasicMaterial({ visible: false });
+  for (let floor = 1; floor <= TOWER.floors; floor += 1) {
+    const volume = new Mesh(volumeGeometry, volumeMaterial);
+    volume.position.set(towerCentre.x, TOWER.min.y + (floor - 0.5) * floorHeight, towerCentre.z);
+    volume.userData.floor = floor;
+    floorVolumes.add(volume);
+  }
+  floorVolumes.updateMatrixWorld(true);
+  const bandGeometry = new BoxGeometry(footprint.x + 0.8, floorHeight - 0.3, footprint.z + 0.8);
+  const makeBand = (opacity: number) => {
+    const band = new Mesh(bandGeometry, new MeshBasicMaterial({ color: BAND, transparent: true, opacity, depthTest: false, depthWrite: false, fog: false, toneMapped: false }));
+    const edges = new LineSegments(new EdgesGeometry(bandGeometry), new LineBasicMaterial({ color: 0xe2c78a, transparent: true, opacity: Math.min(1, opacity * 3), depthTest: false, fog: false, toneMapped: false }));
+    band.renderOrder = 10;
+    edges.renderOrder = 11;
+    band.add(edges);
+    band.visible = false;
+    scene.add(band);
+    return band;
+  };
+  const hoverBand = makeBand(0.12);
+  const chosenBand = makeBand(0.32);
+  const placeBand = (band: Mesh, floor: number | null) => {
+    band.visible = floor !== null;
+    if (floor !== null) band.position.set(towerCentre.x, TOWER.min.y + (floor - 0.5) * floorHeight, towerCentre.z);
+  };
+  const raycaster = new Raycaster();
+  const pointer = new Vector2();
+
+  const setNightLight = (amount: number) => {
+    sun.position.lerpVectors(EVENING.sun, NIGHT.sun, amount);
+    sun.color.lerpColors(EVENING.sunColor, NIGHT.sunColor, amount);
+    sun.intensity = MathUtils.lerp(EVENING.sunIntensity, NIGHT.sunIntensity, amount);
+    fill.color.lerpColors(EVENING.sky, NIGHT.sky, amount);
+    fill.groundColor.lerpColors(EVENING.ground, NIGHT.ground, amount);
+    fill.intensity = MathUtils.lerp(EVENING.fill, NIGHT.fill, amount);
+    scene.environmentIntensity = MathUtils.lerp(0.35, 0.12, amount);
+  };
+
+  const nightPose = rig.poses['CAM-NIGHT'];
+  const viewport = { width: 1, height: 1 };
+  let night = false;
+  const setNightCamera = () => {
+    const aspect = viewport.width / viewport.height;
+    camera.position.fromArray(nightPose.position);
+    target.fromArray(nightPose.target);
+    camera.fov = Math.max(nightPose.fov, MathUtils.radToDeg(2 * Math.atan(Math.tan(MathUtils.degToRad(NIGHT_MIN_HFOV / 2)) / aspect)));
+    if (aspect > 1.2) camera.setViewOffset(viewport.width, viewport.height, viewport.width * NIGHT_SHIFT, 0, viewport.width, viewport.height);
+    else camera.clearViewOffset();
+    camera.updateProjectionMatrix();
+    camera.lookAt(target);
+    camera.updateMatrixWorld();
+  };
+
   // a full-screen ink veil softens the first metres of the rise and dims the maquette under reduced motion
   const veilScene = new Scene();
   const veilCamera = new OrthographicCamera(-1, 1, 1, -1, 0, 1);
@@ -275,7 +352,10 @@ export const createComplexScene = async () => {
       const courtFovs = flightPoses.slice(1 + TOUR.length).map((item) => coverFov(item.fov, FILM_ASPECT, aspect));
       flightFovs.splice(0, flightFovs.length, orbitFov, ...tourFovs, ...courtFovs);
       camera.aspect = aspect;
-      if (flightProgress > 0) setFlight(flightProgress);
+      viewport.width = width;
+      viewport.height = height;
+      if (night) setNightCamera();
+      else if (flightProgress > 0) setFlight(flightProgress);
       else setPath(pathProgress);
     },
     render(target) {
@@ -317,6 +397,44 @@ export const createComplexScene = async () => {
         setPath(1);
         wave.uLights.value = 1;
       }
+    },
+    /** the residences: CAM-NIGHT on Foundry Tower, fully materialised, moonlit; off hands the camera back to the flight */
+    setResidences(active: boolean) {
+      if (active === night) return;
+      night = active;
+      if (active) {
+        wave.uWave.value = WAVE_REACH;
+        wave.uLights.value = 1;
+        setEvening(1);
+        setNightLight(1);
+        setNightCamera();
+        return;
+      }
+      wave.uNight.value = 0;
+      setEvening(1);
+      placeBand(hoverBand, null);
+      placeBand(chosenBand, null);
+      camera.clearViewOffset();
+      if (flightProgress > 0) {
+        setFlight(flightProgress);
+        wave.uLights.value = 1 - MathUtils.smoothstep(flightProgress, 0.03, 0.12);
+      } else setPath(pathProgress);
+    },
+    /** 0–1: the extra night windows come on, staggered */
+    setNightWindows(amount: number) {
+      wave.uNight.value = amount;
+    },
+    setFloors(hover: number | null, chosen: number | null) {
+      placeBand(hoverBand, hover === chosen ? null : hover);
+      placeBand(chosenBand, chosen);
+    },
+    /** the tower floor under a viewport point, while the residences are on */
+    pickFloor(clientX: number, clientY: number): number | null {
+      if (!night) return null;
+      pointer.set((clientX / viewport.width) * 2 - 1, -(clientY / viewport.height) * 2 + 1);
+      raycaster.setFromCamera(pointer, camera);
+      const [hit] = raycaster.intersectObjects(floorVolumes.children, false);
+      return hit ? (hit.object.userData.floor as number) : null;
     },
     /** 0–1: the maquette rises from below the frame and settles at CAM-HERO; dim keeps a floor on the veil */
     setReveal(next: number, dim = 0) {

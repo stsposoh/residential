@@ -22,6 +22,8 @@ export const wave = {
   uWave: { value: 0 },
   uCentre: { value: new Vector3() },
   uLights: { value: 0 },
+  /** 0–1: more windows come on for the night scene, each at its own moment */
+  uNight: { value: 0 },
 };
 
 const BRASS = 'vec3(0.72, 0.55, 0.28)';
@@ -47,6 +49,7 @@ export const toClay = (source: MeshStandardMaterial, layer: ClayLayer) => {
         uniform float uWave;
         uniform vec3 uCentre;
         uniform float uLights;
+        uniform float uNight;
         uniform vec3 uClay;
         uniform float uDelay;
         float clayHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -86,7 +89,9 @@ export const toClay = (source: MeshStandardMaterial, layer: ClayLayer) => {
           layer.windows
             ? `float pane = smoothstep(0.04, 0.09, sourceColor.b - sourceColor.r) * (1.0 - smoothstep(0.3, 0.42, dot(sourceColor, vec3(0.333))));
         #ifdef USE_MAP
-        float lit = step(0.75, clayHash(floor(vMapUv * vec2(6.0, 10.0))));
+        vec2 litCell = floor(vMapUv * vec2(6.0, 10.0));
+        float litHash = clayHash(litCell);
+        float lit = max(step(0.75, litHash), step(0.35, litHash) * step(clayHash(litCell + 17.3), uNight));
         #else
         float lit = 0.0;
         #endif
