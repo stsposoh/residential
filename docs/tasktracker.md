@@ -116,13 +116,18 @@
   - From 1024 px the panel sits right over the moonlit tower (ink at 72 % with a blur); below, the 3D stays under the ink veil and the stack is the diagram. The home-types table stays below as the static summary.
   - Known: Foundry Tower's own facade has no panes the window mask picks up, so its windows stay dark while the neighbours light up. Amenities (5.3) still shows this night frame until its own camera exists.
   - Verified in Playwright at 1440×900 and 390×844 (hover, click, filter, keyboard, collection link, scroll back to the courtyard).
-- [ ] 5.3 — Amenities top-down with pins and cards | Deps: 4.3, 1.4
+- [x] 5.3 — Amenities top-down with pins and cards | Deps: 4.3, 1.4
+  - Done 2026-12-13. `scene-complex.ts` `setTop(progress)`: while the section comes up over the residences, the camera rises off the night tower to CAM-TOP (moved out to (150, 760, 150) so the whole site fits; the view offset swings from the tower's left shift to a right shift, clear of the heading and the card), the moon turns into a high warm dusk sun from the west, the night windows thin to 35 % and their glow to 30 %, the haze pulls back, the floor bands hide. Scrolling back returns to CAM-NIGHT.
+  - `src/ui/amenities.ts`: from 1024 px the section is a 220svh sticky stage; six brass pins (ground dot, stem, numbered head, caps label) are projected from world anchors on every scroll update and stand up in sequence at the end of the rise. Hover, focus or tap opens the card (photo, title, line from the list item) bottom left under the heading, opening upward while the photo settles; the café opens first; Escape closes. The pins close as soon as the stage starts to scroll away.
+  - Static path (narrow screens, reduced motion, no WebGL, JS off): `public/media/amenities-top.webp` (a render of this scene at CAM-TOP, 1140×880, 108 KB) with numbered marks, over the numbered list with photos.
+  - Verified in Playwright at 1440×900 (rise, hover, keyboard focus, scroll back to the residences, hand-off to location) and 390×844 (static path).
 - [ ] 5.4 — Location hand-drawn map with self-drawing routes | Deps: 2.2
 - [ ] 5.5 — Book a viewing form (validation, success signature) + finale sketch-line dissolve + footer colophon | Deps: 2.2, 4.1
 
 ## Phase 6: Hardening + finish
 - [ ] 6.1 — Mobile pass, reduced-motion path, no-WebGL fallback stills | Deps: Phase 5
   - AC: every section's content is visible in all three paths.
+  - Known (found in 5.3, already on the 5.2 commit): under reduced motion the `complex` pass is never active on #residences (`getActivePass()` is null there), so the night tower does not show.
 - [ ] 6.2 — Performance pass against the budgets; Lighthouse desktop perf ≥ 70, a11y ≥ 95 | Deps: 6.1
 - [ ] 6.3 — Impeccable finish review (`impeccable-finish-reviewer`) → fixes → DESIGN.md via the documenter | Deps: 6.2
   - AC: verdict `ship`.

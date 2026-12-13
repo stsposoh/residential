@@ -113,6 +113,14 @@ const BAND = 0xb89b5e;
 const NIGHT_SHIFT = 0.16;
 // narrow screens widen to this horizontal field so the whole face stays in frame
 const NIGHT_MIN_HFOV = 34;
+// the amenities at dusk: the night windows thin out to this share and the haze pulls back past the site
+const TOP_WINDOWS = 0.35;
+const TOP_LIGHTS = 0.3;
+const TOP_FOG = { near: 900, far: 2600 };
+// a high warm sun over the roofs from the west, so the top view reads as dusk rather than night
+const DUSK = { sun: new Vector3(-420, 300, -120), sunColor: new Color(0xffa860), sunIntensity: 1.3, sky: new Color(0x55639a), ground: new Color(0x2a2420), fill: 0.9 };
+// on wide screens the quarter sits right of centre, clear of the heading and the card
+const TOP_SHIFT = -0.16;
 
 type Pose = { position: number[]; target: number[]; fov: number };
 
@@ -272,6 +280,8 @@ export const createComplexScene = async () => {
   scene.add(gltf.scene);
 
   let night = false;
+  let nightWindows = 0;
+  let topProgress = 0;
   // invisible per-floor volumes for picking, and brass bands that show the hovered and the chosen floor through
   // whatever stands in front of the tower
   const floorHeight = (TOWER.max.y - TOWER.min.y) / TOWER.floors;
@@ -303,7 +313,7 @@ export const createComplexScene = async () => {
   // the bands only show in the night scene; the floors are kept for when it comes on
   const bandFloors = { hover: null as number | null, chosen: null as number | null };
   const placeBand = (band: Mesh, floor: number | null) => {
-    band.visible = night && floor !== null;
+    band.visible = night && topProgress === 0 && floor !== null;
     if (floor !== null) band.position.set(towerCentre.x, TOWER.min.y + (floor - 0.5) * floorHeight, towerCentre.z);
   };
   const placeBands = () => {
@@ -324,13 +334,19 @@ export const createComplexScene = async () => {
   };
 
   const nightPose = rig.poses['CAM-NIGHT'];
+  const topPose = rig.poses['CAM-TOP'];
   const viewport = { width: 1, height: 1 };
+  const topTarget = new Vector3();
+  // CAM-NIGHT, or on the way up to CAM-TOP: the camera rises off the tower and turns down onto the quarter
   const setNightCamera = () => {
     const aspect = viewport.width / viewport.height;
-    camera.position.fromArray(nightPose.position);
-    target.fromArray(nightPose.target);
-    camera.fov = Math.max(nightPose.fov, MathUtils.radToDeg(2 * Math.atan(Math.tan(MathUtils.degToRad(NIGHT_MIN_HFOV / 2)) / aspect)));
-    if (aspect > 1.2) camera.setViewOffset(viewport.width, viewport.height, viewport.width * NIGHT_SHIFT, 0, viewport.width, viewport.height);
+    const up = MathUtils.smoothstep(topProgress, 0, 1);
+    camera.position.fromArray(nightPose.position).lerp(sample.fromArray(topPose.position), up);
+    target.fromArray(nightPose.target).lerp(topTarget.fromArray(topPose.target), up);
+    const nightFov = Math.max(nightPose.fov, MathUtils.radToDeg(2 * Math.atan(Math.tan(MathUtils.degToRad(NIGHT_MIN_HFOV / 2)) / aspect)));
+    camera.fov = MathUtils.lerp(nightFov, topPose.fov, up);
+    const shift = aspect > 1.2 ? MathUtils.lerp(NIGHT_SHIFT, TOP_SHIFT, up) : 0;
+    if (shift !== 0) camera.setViewOffset(viewport.width, viewport.height, viewport.width * shift, 0, viewport.width, viewport.height);
     else camera.clearViewOffset();
     camera.updateProjectionMatrix();
     camera.lookAt(target);
@@ -418,6 +434,7 @@ export const createComplexScene = async () => {
         return;
       }
       wave.uNight.value = 0;
+      topProgress = 0;
       setEvening(1);
       placeBands();
       camera.clearViewOffset();
@@ -428,7 +445,30 @@ export const createComplexScene = async () => {
     },
     /** 0–1: the extra night windows come on, staggered */
     setNightWindows(amount: number) {
-      wave.uNight.value = amount;
+      nightWindows = amount;
+      wave.uNight.value = nightWindows * MathUtils.lerp(1, TOP_WINDOWS, topProgress);
+    },
+    /** 0–1: from the night tower up to CAM-TOP over the quarter at dusk; the residences scene comes on first if it is off */
+    setTop(progress: number) {
+      const next = MathUtils.clamp(progress, 0, 1);
+      if (next > 0 && !night) this.setResidences(true);
+      if (!night || next === topProgress) return;
+      topProgress = next;
+      const dusk = MathUtils.smoothstep(topProgress, 0.2, 1);
+      setNightLight(1);
+      sun.position.lerp(DUSK.sun, dusk);
+      sun.color.lerp(DUSK.sunColor, dusk);
+      sun.intensity = MathUtils.lerp(NIGHT.sunIntensity, DUSK.sunIntensity, dusk);
+      fill.color.lerp(DUSK.sky, dusk);
+      fill.groundColor.lerp(DUSK.ground, dusk);
+      fill.intensity = MathUtils.lerp(NIGHT.fill, DUSK.fill, dusk);
+      wave.uLights.value = MathUtils.lerp(1, TOP_LIGHTS, dusk);
+      const fog = scene.fog as Fog;
+      fog.near = MathUtils.lerp(420, TOP_FOG.near, dusk);
+      fog.far = MathUtils.lerp(1500, TOP_FOG.far, dusk);
+      wave.uNight.value = nightWindows * MathUtils.lerp(1, TOP_WINDOWS, topProgress);
+      setNightCamera();
+      placeBands();
     },
     setFloors(hover: number | null, chosen: number | null) {
       bandFloors.hover = hover;
