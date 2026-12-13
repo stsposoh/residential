@@ -44,9 +44,11 @@ const fragmentShader = /* glsl */ `
   uniform float uAspect;
   uniform float uRadius;
   uniform float uTime;
+  uniform float uPx;
   varying vec2 vUv;
 
   const vec3 INK = vec3(0.043, 0.047, 0.059);
+  const vec3 IVORY = vec3(0.925, 0.902, 0.859);
 
   float hash(vec2 p) {
     return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
@@ -70,19 +72,20 @@ const fragmentShader = /* glsl */ `
     vec2 photoUv = vUv * uCover.xy + uCover.zw;
     float building = texture2D(uMask, photoUv).r;
     // the buildings develop at the front, the city and sky a beat later
-    float developed = mix(smoothstep(0.0, 0.1, behind - 0.14), smoothstep(0.0, 0.06, behind), building);
+    float developed = mix(smoothstep(0.0, 0.08, behind - 0.06), smoothstep(0.0, 0.05, behind), building);
 
     float rings = sin(behind * 70.0) * exp(-max(behind, 0.0) * 9.0) * smoothstep(-0.01, 0.04, behind);
-    vec2 offset = normalize(toPoint + 1e-5) * rings * 0.006;
+    vec2 offset = normalize(toPoint + 1e-5) * rings * 0.012;
     vec3 photo = texture2D(uPhoto, photoUv + offset * uCover.xy).rgb;
 
     // a thin ink rim rides the front
-    float rim = exp(-pow(behind / 0.006, 2.0)) * step(0.001, uRadius) * (1.0 - smoothstep(0.6, 1.4, uRadius));
+    float rim = exp(-pow(behind / (uPx * 1.5), 2.0)) * step(0.001, uRadius) * (1.0 - smoothstep(0.6, 1.4, uRadius));
     vec3 color = mix(photo, INK, rim * 0.85);
     float alpha = max(developed, rim * 0.8);
 
-    float line = texture2D(uLines, vUv).a * mix(1.0, 0.35, developed);
-    gl_FragColor = vec4(INK * line + color * alpha * (1.0 - line), line + alpha * (1.0 - line));
+    float line = texture2D(uLines, vUv).a * mix(1.0, 0.3, developed);
+    vec3 lineColor = mix(INK, IVORY, developed);
+    gl_FragColor = vec4(lineColor * line + color * alpha * (1.0 - line), line + alpha * (1.0 - line));
   }
 `;
 
@@ -104,6 +107,7 @@ export const createRipple = () => {
       uAspect: { value: 1 },
       uRadius: { value: 0 },
       uTime: { value: 0 },
+      uPx: { value: 0.001 },
     },
   });
   const quad = new Mesh(new PlaneGeometry(1, 1), material);
@@ -143,6 +147,7 @@ export const createRipple = () => {
     uniforms.uImpact.value.set(state.impact.x, 1 - state.impact.y);
     uniforms.uRadius.value = state.radius;
     uniforms.uTime.value = time;
+    uniforms.uPx.value = 1 / rect.height;
     renderer.render(scene, camera);
   };
 

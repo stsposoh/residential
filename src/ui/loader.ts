@@ -6,6 +6,12 @@
  */
 const base = import.meta.env.BASE_URL;
 
+// keep in step with --dur-base (hairline) and --dur-fast (fade) in tokens.css
+const LINE_MS = 450;
+const FADE_MS = 200;
+
+const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
 const fetchFully = (url: string) => fetch(url).then((response) => response.arrayBuffer());
 
 export const runLoader = async (): Promise<void> => {
@@ -32,5 +38,7 @@ export const runLoader = async (): Promise<void> => {
     ),
   );
 
+  await wait(LINE_MS);
   loader.classList.add('is-done');
+  await wait(FADE_MS);
 };

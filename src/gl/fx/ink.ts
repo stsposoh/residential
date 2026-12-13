@@ -51,14 +51,14 @@ const fragmentShader = /* glsl */ `
     float t = uTime * 0.08;
     float front = (noise(x * 1.7 + t) - 0.5) * 0.09 + (noise(x * 6.5 - t) - 0.5) * 0.03 + (noise(vec2(x, y) * 40.0) - 0.5) * 0.006;
     // capillary fingers: sparse thin runs ahead of the front
-    float fingers = pow(noise(x * 30.0 + 3.7), 10.0) * 0.12 * noise(x * 4.0) + pow(noise(x * 80.0 + 11.0), 16.0) * 0.06;
+    float fingers = pow(noise(x * 22.0 + 3.7), 5.0) * 0.1 * noise(x * 4.0 + 1.3) + pow(noise(x * 55.0 + 11.0), 8.0) * 0.05;
     // margins keep the front below the box at 0 and above it at 1
     float level = mix(-0.25, 1.25, uProgress) + front + fingers * smoothstep(0.0, 0.15, uProgress);
 
     float edge = uPx * 1.5;
     float solid = smoothstep(y - edge, y + edge, level);
     // a fibrous half-tone where the ink is still soaking in, just ahead of the front
-    float fibre = noise(vec2(x * 90.0, y * 18.0)) * noise(vec2(x * 23.0, y * 60.0));
+    float fibre = noise(vec2(x * 60.0, y * 45.0)) * noise(vec2(x * 25.0, y * 28.0) + 7.0);
     float bleed = smoothstep(level + 0.05, level, y) * smoothstep(0.05, 0.35, fibre) * 0.85;
     float alpha = max(solid, bleed);
     gl_FragColor = vec4(INK * alpha, alpha);

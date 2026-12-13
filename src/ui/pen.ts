@@ -46,8 +46,8 @@ const INNER_PX_PER_SECOND = 1400;
 const IMPACT_LANDSCAPE = { x: 0.6, y: 0.52 };
 const IMPACT_PORTRAIT = { x: 0.45, y: 0.4 };
 // screen offsets at the start of the fall: the drop leans towards the viewer, its shadow away from the light
-const DROP_OFFSET = { x: -8, y: -14 };
-const SHADOW_OFFSET = { x: 34, y: 52 };
+const DROP_OFFSET = { x: -10, y: -56 };
+const SHADOW_OFFSET = { x: 44, y: 64 };
 
 const svgElement = <K extends keyof SVGElementTagNameMap>(name: K, attributes: Record<string, string | number>) => {
   const element = document.createElementNS(SVG_NS, name);
@@ -319,7 +319,7 @@ export const initHeroIntro = ({ animate }: { animate: boolean }) => {
       const at = impactClient();
       const k = 1 - fall.f;
       shadow.style.transform = `translate(${at.x + SHADOW_OFFSET.x * k}px, ${at.y + SHADOW_OFFSET.y * k}px) translate(-50%, -50%) scale(${0.7 + 0.3 * fall.f})`;
-      shadow.style.opacity = String(0.25 + 0.45 * fall.f);
+      shadow.style.opacity = String(0.45 + 0.35 * fall.f);
       drop.style.transform = `translate(${at.x + DROP_OFFSET.x * k}px, ${at.y + DROP_OFFSET.y * k}px) translate(-50%, -50%) scale(${1.18 - 0.18 * fall.f})`;
     };
     timeline.to(fall, {
@@ -375,7 +375,7 @@ export const initHeroIntro = ({ animate }: { animate: boolean }) => {
     );
 
     // the copy turns ivory over its scrim once the wave has crossed the lower edge
-    timeline.call(() => hero.classList.add('is-lit'), undefined, '<0.45');
+    timeline.call(() => hero.classList.add('is-lit'), undefined, '<0.3');
 
     const finish = () => {
       gsap.set([sketch.svg, ...copy], { clearProps: 'opacity,transform' });

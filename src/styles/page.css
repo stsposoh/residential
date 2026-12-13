@@ -37,7 +37,7 @@
   display: grid;
   place-items: center;
   background: var(--color-ink);
-  transition: opacity var(--dur-reveal) var(--ease-out), visibility 0s linear var(--dur-reveal);
+  transition: opacity var(--dur-fast) var(--ease-out), visibility 0s linear var(--dur-fast);
   /* failsafe: never block the page if the boot script fails */
   animation: loader-failsafe 0s linear 8s forwards;
 }
@@ -290,11 +290,18 @@
 }
 
 .hero.is-developed .hero__sketch {
-  opacity: 0.35;
+  color: var(--color-ivory);
+  opacity: 0.3;
 }
 
-.hero.is-rippling .hero__copy {
-  z-index: var(--z-nav);
+/* the pinned hero is its own stacking context, so it rises whole over the front canvas; the paper moves to the body beneath */
+.hero.is-rippling {
+  z-index: calc(var(--z-nav) - 1);
+  background: transparent;
+}
+
+body:has(.hero.is-rippling) {
+  background: var(--color-paper);
 }
 
 .hero__drop,
