@@ -37,10 +37,14 @@
 - [ ] 2.1 — Vite + TS scaffold, GitHub Pages base, Lenis + ScrollTrigger sync, fonts self-hosted (WOFF2 subsets), design tokens from the direction contract | Deps: none
   - AC: the build deploys to Pages.
   - AC: fonts load from the page's own files.
-  - Status 2026-12-13: done except the Pages deploy (no GitHub remote yet). Surface brief written (`.impeccable/surfaces/index-html.md`). Verified headless: fonts from own origin in dev and in the build under a subpath, Lenis drives ScrollTrigger, reduced motion skips Lenis, rig.html unchanged and working.
+  - Status 2026-12-13: done except the Pages deploy: private repo `stsposoh/residential` is pushed, the Pages launch comes later (work stays local until then). Surface brief written (`.impeccable/surfaces/index-html.md`). Verified headless: fonts from own origin in dev and in the build under a subpath, Lenis drives ScrollTrigger, reduced motion skips Lenis, rig.html unchanged and working.
   - Files: `src/main.ts`, `src/styles/{fonts,tokens,base}.css`, `public/fonts/*.woff2` (Zodiak 400/700, Switzer 400/500, Mrs Saint Delafield 400), `assets-src/fonts/licenses/`, `.github/workflows/deploy.yml`, `.gitignore`.
-- [ ] 2.2 — Semantic `index.html` with all sections and real copy; fixed nav; working form markup | Deps: 2.1
+- [x] 2.2 — Semantic `index.html` with all sections and real copy; fixed nav; working form markup | Deps: 2.1
   - AC: the page is fully readable with JS off.
+  - Done 2026-12-13. Verified headless on the build: JS off at 1440 and 390 (no horizontal overflow, no failed requests), JS on: nav theme follows paper/ink sections, the form validates natively and never navigates (`method="dialog"`, no backend).
+  - Static fallbacks live in the DOM: P1 hero, maquette notes as a list, chapter stops with circle photos, video-chain posters with captions, type table for Residences, amenity list, route list. `[data-js-only]` (filter chips) hides under `.no-js`.
+  - Colophon names no studio (spec had `[studio]`; no studio name in the project or the sibling demos). Contact uses the fictional 555-01xx range and an `.example` domain.
+  - Files: `index.html`, `src/styles/page.css`, `src/ui/nav.ts`.
 - [ ] 2.3 — Shared WebGL renderer + section-driven render switching; loader | Deps: 2.1
   - AC: one WebGL context; the canvas pauses when not visible.
 

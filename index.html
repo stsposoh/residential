@@ -1,16 +1,396 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="no-js">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Atelier Quarter</title>
+    <meta name="description" content="Atelier Quarter: 1,860 brick homes around a car-free garden courtyard in the Old Docks. Studios to penthouses, handover Q3 2028. A fictional project made as a design demo." />
+    <meta name="theme-color" content="#0b0c0f" />
+    <script>document.documentElement.classList.replace('no-js', 'js');</script>
     <link rel="preload" href="/fonts/Zodiak-Regular.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/Switzer-Regular.woff2" as="font" type="font/woff2" crossorigin />
     <script type="module" src="/src/main.ts"></script>
   </head>
   <body>
-    <main>
-      <p>Atelier Quarter — in progress</p>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="nav">
+      <a class="nav__logo" href="#top" aria-label="Atelier Quarter, back to top">Atelier Quarter</a>
+      <nav class="nav__links" aria-label="Main">
+        <a href="#residences">Residences</a>
+        <a href="#courtyard">Courtyard</a>
+        <a href="#interiors">Interiors</a>
+        <a href="#location">Location</a>
+      </nav>
+      <a class="button button--outline nav__cta" href="#book">Book a viewing</a>
+    </header>
+
+    <main id="main">
+      <section class="hero theme-paper" id="top" aria-labelledby="hero-title">
+        <div class="hero__media">
+          <picture>
+            <source media="(orientation: portrait) and (max-width: 767px)" srcset="/media/P1m-hero.webp" width="1429" height="2560" />
+            <img src="/media/P1-hero.webp" width="2560" height="1429" alt="The nine brick buildings of Atelier Quarter around a green courtyard at golden hour, the city and river beyond." fetchpriority="high" />
+          </picture>
+        </div>
+        <div class="hero__copy">
+          <h1 class="hero__title" id="hero-title">Atelier Quarter</h1>
+          <p class="hero__offer">Brick homes around a car-free garden, from studios to penthouses.</p>
+          <ul class="hero__facts">
+            <li>12 Foundry Lane, Old Docks</li>
+            <li>1,860 residences</li>
+            <li>Handover Q3 2028</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="section manifesto" id="manifesto" aria-labelledby="manifesto-title">
+        <h2 class="heading" id="manifesto-title">
+          <span class="heading__caps">Every home</span>
+          <span class="heading__script">begins as</span>
+          <span class="heading__caps">a line.</span>
+        </h2>
+        <p class="lead">Atelier Quarter was drawn by hand before it was ever modelled: nine buildings set around one garden, so that every window looks onto trees or water.</p>
+      </section>
+
+      <section class="section maquette" id="maquette" aria-labelledby="maquette-title">
+        <h2 class="visually-hidden" id="maquette-title">The architect's notes</h2>
+        <ul class="notes">
+          <li class="note">48 m: river view from the 14th floor</li>
+          <li class="note">Car-free courtyard, 1.2 ha</li>
+          <li class="note">Brick from a local kiln</li>
+          <li class="note">South-facing terraces</li>
+          <li class="note">Towers from 69 to 111 m</li>
+        </ul>
+      </section>
+
+      <section class="section materials" id="materials" aria-labelledby="materials-title">
+        <h2 class="visually-hidden" id="materials-title">From maquette to place</h2>
+        <p class="lead">Brick and bronze, glass and oak, stone underfoot: the quarter in its own materials, under a low evening sun.</p>
+      </section>
+
+      <section class="section courtyard" id="courtyard" aria-labelledby="courtyard-title">
+        <h2 class="heading" id="courtyard-title">
+          <span class="heading__caps">The courtyard</span>
+          <span class="heading__script">belongs to</span>
+          <span class="heading__caps">people</span>
+        </h2>
+        <p class="lead">1.2 hectares of gardens with no cars at ground level. Parking is underground, so the courtyard stays quiet from the first tree to the last front door.</p>
+
+        <nav class="chapter-dots" aria-label="Courtyard chapters">
+          <a href="#stop-garden"><span class="visually-hidden">Car-free courtyard</span></a>
+          <a href="#stop-facade"><span class="visually-hidden">The facade</span></a>
+          <a href="#stop-ground"><span class="visually-hidden">Ground floor</span></a>
+          <a href="#stop-arrival"><span class="visually-hidden">Arrival</span></a>
+        </nav>
+
+        <ol class="stops">
+          <li class="stop" id="stop-garden">
+            <h3 class="stop__title">Car-free courtyard</h3>
+            <p>Gardens, birch groves and pale stone paths across 1.2 hectares. Cars stay below ground; the ground belongs to the garden.</p>
+            <figure class="circle">
+              <img src="/media/P17-macro-garden.webp" width="800" height="800" loading="lazy" alt="Ornamental grasses and young birch trunks beside a stone path in the courtyard garden." />
+            </figure>
+          </li>
+          <li class="stop" id="stop-facade">
+            <h3 class="stop__title">The facade</h3>
+            <p>Handmade brick from a local kiln, laid in a fine stretcher bond, with bronze-framed triple glazing that keeps the city out and lets the light in.</p>
+            <figure class="circle">
+              <img src="/media/P18-macro-brick.webp" width="800" height="800" loading="lazy" alt="Close-up of terracotta-brown brick meeting a dark bronze window frame in low evening sun." />
+            </figure>
+          </li>
+          <li class="stop" id="stop-ground">
+            <h3 class="stop__title">Ground floor</h3>
+            <p>A café that opens onto the garden, a residents' lobby and a concierge desk staffed day and night.</p>
+            <figure class="circle">
+              <img src="/media/P19-macro-glazing.webp" width="800" height="800" loading="lazy" alt="A bronze-framed window at dusk with the warm interior of the ground-floor café behind the glass." />
+            </figure>
+          </li>
+          <li class="stop" id="stop-arrival">
+            <h3 class="stop__title">Arrival</h3>
+            <p>Key-card entry from the courtyard, straight into a double-height lobby.</p>
+            <figure class="circle">
+              <img src="/media/P20-macro-entrance.webp" width="800" height="800" loading="lazy" alt="A long brass door handle and a key-card reader set into a travertine jamb at the entrance." />
+            </figure>
+          </li>
+        </ol>
+      </section>
+
+      <section class="section arrival" id="arrival" aria-labelledby="arrival-title">
+        <h2 class="visually-hidden" id="arrival-title">From the lobby to your terrace</h2>
+        <ol class="frames">
+          <li>
+            <figure class="frame">
+              <img src="/media/V1-lobby-poster.webp" width="1280" height="720" loading="lazy" alt="The entrance doors of the lobby, warm light inside." />
+              <figcaption>Concierge 24/7, travertine and oak</figcaption>
+            </figure>
+          </li>
+          <li>
+            <figure class="frame">
+              <img src="/media/V5-lift-poster.webp" width="1280" height="720" loading="lazy" alt="Bronze lift doors in the lobby." />
+              <figcaption>Key-card lifts to your own floor</figcaption>
+            </figure>
+          </li>
+          <li>
+            <figure class="frame">
+              <img src="/media/V6a-corridor-poster.webp" width="1280" height="720" loading="lazy" alt="A quiet upper-floor corridor with oak doors." />
+              <figcaption>Sprinklers and fire alarm on every floor</figcaption>
+            </figure>
+          </li>
+          <li>
+            <figure class="frame">
+              <img src="/media/V6b2-hall-poster.webp" width="1280" height="720" loading="lazy" alt="The entrance hall of an apartment, the living room at dusk beyond." />
+              <figcaption>Underfloor heating, heat-recovery ventilation, 3.2 m ceilings</figcaption>
+            </figure>
+          </li>
+          <li>
+            <figure class="frame">
+              <img src="/media/V7b-railing-poster.webp" width="1280" height="720" loading="lazy" alt="A terrace railing over the courtyard and the city lights." />
+              <figcaption>A 40 m² terrace over the city</figcaption>
+            </figure>
+          </li>
+        </ol>
+      </section>
+
+      <section class="section interiors theme-paper" id="interiors" aria-labelledby="interiors-title">
+        <h2 class="heading" id="interiors-title">
+          <span class="heading__caps">Light,</span>
+          <span class="heading__script">made</span>
+          <span class="heading__caps">to measure</span>
+        </h2>
+        <p class="lead">Oak floors, travertine and walls the colour of linen. Windows run from floor to ceiling, set deep in the brick so the light arrives softened.</p>
+        <div class="triptych">
+          <figure class="triptych__frame">
+            <img src="/media/P11-bedroom.webp" width="1856" height="2304" loading="lazy" alt="A calm bedroom with a low oak bed and a floor-to-ceiling window in morning light." />
+          </figure>
+          <figure class="triptych__frame triptych__frame--centre">
+            <img src="/media/P12-bath.webp" width="1792" height="2400" loading="lazy" alt="A travertine bathroom with a freestanding stone bath under a window to the treetops." />
+            <figcaption class="note">A bath among the treetops</figcaption>
+          </figure>
+          <figure class="triptych__frame">
+            <img src="/media/P13-hall.webp" width="1792" height="2240" loading="lazy" alt="An entrance hall with a curved oak wall and a small painting under a brass picture light." />
+          </figure>
+        </div>
+      </section>
+
+      <section class="section ways" id="ways" aria-labelledby="ways-title">
+        <h2 class="heading heading--stacked" id="ways-title">
+          <span class="heading__script">Three ways</span>
+          <span class="heading__caps">to live</span>
+        </h2>
+        <div class="ways__strip">
+          <article class="way" aria-labelledby="way-garden">
+            <video class="way__video" muted loop playsinline preload="none" poster="/media/V2-garden-kitchen-poster.webp" aria-hidden="true">
+              <source src="/media/V2-garden-kitchen.webm" type="video/webm" />
+              <source src="/media/V2-garden-kitchen.mp4" type="video/mp4" />
+            </video>
+            <h3 class="way__title" id="way-garden"><span class="way__caps">Garden</span> <span class="way__script">homes</span></h3>
+            <p class="way__floors">Floors 1–3</p>
+            <ul class="way__facts">
+              <li>1 to 3 bedrooms, 68–120 m²</li>
+              <li>Private gardens up to 60 m²</li>
+            </ul>
+            <a class="link" href="#residences" data-collection="garden">See residences</a>
+          </article>
+          <article class="way" aria-labelledby="way-city">
+            <video class="way__video" muted loop playsinline preload="none" poster="/media/V3-living-poster.webp" aria-hidden="true">
+              <source src="/media/V3-living.webm" type="video/webm" />
+              <source src="/media/V3-living.mp4" type="video/mp4" />
+            </video>
+            <h3 class="way__title" id="way-city"><span class="way__caps">City</span> <span class="way__script">apartments</span></h3>
+            <p class="way__floors">Floors 4–12</p>
+            <ul class="way__facts">
+              <li>Studios to 3 bedrooms, 32–118 m²</li>
+              <li>Loggias over the river or the garden</li>
+            </ul>
+            <a class="link" href="#residences" data-collection="city">See residences</a>
+          </article>
+          <article class="way" aria-labelledby="way-sky">
+            <video class="way__video" muted loop playsinline preload="none" poster="/media/V4-terrace-poster.webp" aria-hidden="true">
+              <source src="/media/V4-terrace.webm" type="video/webm" />
+              <source src="/media/V4-terrace.mp4" type="video/mp4" />
+            </video>
+            <h3 class="way__title" id="way-sky"><span class="way__caps">Sky</span> <span class="way__script">penthouses</span></h3>
+            <p class="way__floors">Floors 13 and above</p>
+            <ul class="way__facts">
+              <li>3 to 4 bedrooms, 165–240 m²</li>
+              <li>Terraces up to 40 m²</li>
+            </ul>
+            <a class="link" href="#residences" data-collection="sky">See residences</a>
+          </article>
+        </div>
+      </section>
+
+      <section class="section residences" id="residences" aria-labelledby="residences-title">
+        <h2 class="heading" id="residences-title">
+          <span class="heading__caps">Find</span>
+          <span class="heading__script">your</span>
+          <span class="heading__caps">floor</span>
+        </h2>
+        <p class="lead">Foundry Tower rises 92 m over the courtyard. Choose a floor to see the homes still available on it.</p>
+
+        <fieldset class="chips" data-js-only>
+          <legend class="visually-hidden">Filter by home type</legend>
+          <label class="chip"><input type="radio" name="type" value="all" checked /> All</label>
+          <label class="chip"><input type="radio" name="type" value="studio" /> Studio</label>
+          <label class="chip"><input type="radio" name="type" value="1br" /> 1 BR</label>
+          <label class="chip"><input type="radio" name="type" value="2br" /> 2 BR</label>
+          <label class="chip"><input type="radio" name="type" value="3br" /> 3 BR</label>
+          <label class="chip"><input type="radio" name="type" value="penthouse" /> Penthouse</label>
+        </fieldset>
+
+        <table class="types">
+          <caption class="visually-hidden">Home types in Foundry Tower</caption>
+          <thead>
+            <tr>
+              <th scope="col">Type</th>
+              <th scope="col">Size</th>
+              <th scope="col">Outdoor space</th>
+              <th scope="col">Price from</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Studio</th><td>32–41 m²</td><td>Loggia on upper floors</td><td>$310,000</td></tr>
+            <tr><th scope="row">1 bedroom</th><td>48–62 m²</td><td>Loggia</td><td>$395,000</td></tr>
+            <tr><th scope="row">2 bedrooms</th><td>71–94 m²</td><td>Loggia or garden</td><td>$540,000</td></tr>
+            <tr><th scope="row">3 bedrooms</th><td>102–128 m²</td><td>Garden or terrace</td><td>$760,000</td></tr>
+            <tr><th scope="row">Penthouse</th><td>165–240 m²</td><td>Terrace up to 40 m²</td><td>$1,450,000</td></tr>
+          </tbody>
+        </table>
+        <p class="fine-print">Prices are illustrative figures for a fictional project.</p>
+      </section>
+
+      <section class="section amenities" id="amenities" aria-labelledby="amenities-title">
+        <h2 class="heading" id="amenities-title">
+          <span class="heading__caps">Life</span>
+          <span class="heading__script">within</span>
+          <span class="heading__caps">the quarter</span>
+        </h2>
+        <ul class="amenities__list">
+          <li class="amenity">
+            <img src="/media/P2-cafe.webp" width="2400" height="1792" loading="lazy" alt="The ground-floor café with its glass doors folded open to the courtyard." />
+            <h3 class="amenity__title">Café</h3>
+            <p>Morning coffee at the garden doors, open from 7 am.</p>
+          </li>
+          <li class="amenity">
+            <img src="/media/P3-playground.webp" width="2400" height="1792" loading="lazy" alt="A timber climbing frame and sand among young trees." />
+            <h3 class="amenity__title">Playground</h3>
+            <p>Timber, sand and young trees, in sight of the café terrace.</p>
+          </li>
+          <li class="amenity">
+            <img src="/media/P4-court.webp" width="2400" height="1792" loading="lazy" alt="An outdoor sports court between brick towers in the evening." />
+            <h3 class="amenity__title">Sports court</h3>
+            <p>Basketball and five-a-side, lit until 10 pm.</p>
+          </li>
+          <li class="amenity">
+            <img src="/media/P5-spa.webp" width="2400" height="1792" loading="lazy" alt="An indoor lap pool with travertine walls and a long window to the garden." />
+            <h3 class="amenity__title">Spa and pool</h3>
+            <p>A 25 m lap pool, sauna and gym, for residents only.</p>
+          </li>
+          <li class="amenity">
+            <img src="/media/P6-rooftop.webp" width="2400" height="1792" loading="lazy" alt="A rooftop deck with tall grasses and loungers at sunset." />
+            <h3 class="amenity__title">Rooftop garden</h3>
+            <p>Grasses, loungers and the skyline at sunset.</p>
+          </li>
+          <li class="amenity">
+            <img src="/media/P7-parking.webp" width="2400" height="1792" loading="lazy" alt="A calm underground car park with warm linear lighting." />
+            <h3 class="amenity__title">Parking</h3>
+            <p>Underground, with EV charging and storage rooms.</p>
+          </li>
+        </ul>
+      </section>
+
+      <section class="section location theme-paper" id="location" aria-labelledby="location-title">
+        <h2 class="heading" id="location-title">
+          <span class="heading__caps">The city</span>
+          <span class="heading__script">at</span>
+          <span class="heading__caps">walking pace</span>
+        </h2>
+        <p class="lead">12 Foundry Lane sits where the old docks meet the river: the metro around the corner, Linden Park on one side and the waterfront on the other.</p>
+        <ul class="routes">
+          <li><span class="routes__time">4 min</span> Metro</li>
+          <li><span class="routes__time">7 min</span> Linden Park</li>
+          <li><span class="routes__time">9 min</span> Riverfront</li>
+          <li><span class="routes__time">12 min</span> City centre</li>
+        </ul>
+      </section>
+
+      <section class="section book" id="book" aria-labelledby="book-title">
+        <div class="book__intro">
+          <h2 class="heading" id="book-title">
+            <span class="heading__caps">Come and see</span>
+            <span class="heading__script">where it</span>
+            <span class="heading__caps">begins</span>
+          </h2>
+          <p class="lead">Visit the sales gallery at 12 Foundry Lane, open daily from 10 am to 7 pm, or ask for a video call. We will confirm your time within a working day.</p>
+        </div>
+
+        <!-- method="dialog" keeps native validation but never navigates: there is no backend, JS shows the success state -->
+        <form class="form" method="dialog" aria-labelledby="book-title">
+          <div class="field">
+            <label for="f-name">Name</label>
+            <input id="f-name" name="name" type="text" autocomplete="name" required aria-describedby="f-name-error" />
+            <p class="field__error" id="f-name-error"></p>
+          </div>
+          <div class="field">
+            <label for="f-phone">Phone</label>
+            <input id="f-phone" name="phone" type="tel" autocomplete="tel" required aria-describedby="f-phone-error" />
+            <p class="field__error" id="f-phone-error"></p>
+          </div>
+          <div class="field">
+            <label for="f-email">Email</label>
+            <input id="f-email" name="email" type="email" autocomplete="email" required aria-describedby="f-email-error" />
+            <p class="field__error" id="f-email-error"></p>
+          </div>
+          <div class="field">
+            <label for="f-date">Preferred date</label>
+            <input id="f-date" name="date" type="date" aria-describedby="f-date-error" />
+            <p class="field__error" id="f-date-error"></p>
+          </div>
+          <div class="field">
+            <label for="f-type">Home type</label>
+            <select id="f-type" name="type">
+              <option value="">Not sure yet</option>
+              <option value="studio">Studio</option>
+              <option value="1br">1 bedroom</option>
+              <option value="2br">2 bedrooms</option>
+              <option value="3br">3 bedrooms</option>
+              <option value="penthouse">Penthouse</option>
+            </select>
+          </div>
+          <div class="field field--check">
+            <input id="f-consent" name="consent" type="checkbox" required aria-describedby="f-consent-error" />
+            <label for="f-consent">I agree to be contacted about my viewing.</label>
+            <p class="field__error" id="f-consent-error"></p>
+          </div>
+          <button class="button button--solid" type="submit">Book a viewing</button>
+          <p class="form__success" role="status" hidden>See you soon</p>
+        </form>
+      </section>
     </main>
+
+    <footer class="footer">
+      <a class="footer__logo" href="#top">Atelier Quarter</a>
+      <nav class="footer__nav" aria-label="Footer">
+        <a href="#residences">Residences</a>
+        <a href="#courtyard">Courtyard</a>
+        <a href="#interiors">Interiors</a>
+        <a href="#location">Location</a>
+        <a href="#book">Book a viewing</a>
+      </nav>
+      <address class="footer__contact">
+        Sales gallery, 12 Foundry Lane, Old Docks<br />
+        <a href="tel:+15550100128">+1 (555) 010-0128</a><br />
+        <a href="mailto:viewings@atelier-quarter.example">viewings@atelier-quarter.example</a>
+      </address>
+      <p class="footer__colophon">
+        Atelier Quarter is a fictional project, made as a design demo: the developer, prices and plans are invented.
+        Imagery generated with Google Flow. 3D models
+        <a href="https://sketchfab.com/3d-models/modern-city-block-c80dba249d9547cbb48d00828d23cfa7">“Modern City Block”</a> by <a href="https://sketchfab.com/akselmot">akselmot</a> and
+        <a href="https://sketchfab.com/3d-models/pelikan-m200-fountain-pen-with-golden-nib-2877301eda684d2183ca24eaec21cee0">“Pelikan M200 Fountain Pen”</a> by <a href="https://sketchfab.com/chemicalx">chemicalX</a>,
+        <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, via Sketchfab.
+        Set in Zodiak and Switzer (Indian Type Foundry) and Mrs Saint Delafield (Alejandro Paul).
+      </p>
+    </footer>
   </body>
 </html>
