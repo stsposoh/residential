@@ -127,7 +127,12 @@
   - Phones: the map keeps a readable scale (46rem) and pans sideways, opening on the quarter; the legend is two columns. Reduced motion: the finished map.
   - Also fixed: the amenities' live stage changes the page height, so it now refreshes ScrollTrigger (triggers below it were off by 120svh).
   - Verified in Playwright at 1440×900, 1024×768 and 390×844.
-- [ ] 5.5 — Book a viewing form (validation, success signature) + finale sketch-line dissolve + footer colophon | Deps: 2.2, 4.1
+- [x] 5.5 — Book a viewing form (validation, success signature) + finale sketch-line dissolve + footer colophon | Deps: 2.2, 4.1
+  - Done 2026-12-13. `src/ui/form.ts`: the form validates on submit (name, phone ≥ 7 digits, email, date not in the past, consent) with messages that say what to fix, `aria-invalid`, focus on the first problem, and flagged fields clear as they are fixed. On success the fields step away, "See you soon" is written by the pen (strokes traced into `script-words.json`), then a note with the visitor's first name and the gallery's existing promise ("We will confirm your time within a working day"); focus moves to the status. No backend.
+  - `src/gl/scene-finale.ts` (pass `finale`): a copy of the maquette (geometry and materials shared; the wave is held at 0 while it draws, so it is pure clay) at CAM-HERO, swaying ±3°. Clay colour, normals and depth go to render targets; the composite finds edges from normal and relative depth jumps and dissolves the clay in soft noise patches behind a thin brass rim, leaving ivory sketch lines on the ink, so the page closes on the hero's own frame as a drawing. Scroll drives it from 'top 60%' to the section's end; held back under the copy (half-strength clay, lines ≤ 34 %), quieter again on portrait screens. Reduced motion: held at 0.55, no sway. The footer now has an ink ground, so the lines stop at its rule.
+  - Footer and colophon were already in place (2.2); the colophon stays without a studio name.
+  - Also fixed: the nav read the flooded bottom edge of a paper section as paper and showed ink text on ink (interiors and location); `reveal.ts` now marks the section `is-nav-ink` once the ragged edge passes the nav band.
+  - Verified in Playwright at 1440×900 and 390×844 (validation, success, keyboard focus), and on the production build under reduced motion.
 
 - [ ] 5.6 — Foundry Tower window lights for the night scene (its facade has no panes the window mask picks up) | Deps: 5.2
   - Decided 2026-12-13 (user left it to me): yes, the tower the residences face should light up like its neighbours.
@@ -135,7 +140,8 @@
 ## Phase 6: Hardening + finish
 - [ ] 6.1 — Mobile pass, reduced-motion path, no-WebGL fallback stills | Deps: Phase 5
   - AC: every section's content is visible in all three paths.
-  - Known (found in 5.3, already on the 5.2 commit): under reduced motion the `complex` pass is never active on #residences (`getActivePass()` is null there), so the night tower does not show.
+  - Dev-only, not a product bug: under the Vite dev server the CSS arrives after `load`, so ScrollTrigger measures unstyled sections, and with reduced motion (nothing refreshes later) the passes switch at the wrong places. The production build is fine (checked 2026-12-13: residences and finale active under reduced motion). Amenities still use the static path under reduced motion by choice.
+  - `/favicon.ico` is missing (404 in the console).
 - [ ] 6.2 — Performance pass against the budgets; Lighthouse desktop perf ≥ 70, a11y ≥ 95 | Deps: 6.1
 - [ ] 6.3 — Impeccable finish review (`impeccable-finish-reviewer`) → fixes → DESIGN.md via the documenter | Deps: 6.2
   - AC: verdict `ship`.

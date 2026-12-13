@@ -25,6 +25,7 @@ interface ComplexHandle {
   setOrbit(progress: number): void;
   setMaterialise(progress: number): void;
   setFlight(progress: number): void;
+  setFinale(amount: number): void;
 }
 
 type Film = ReturnType<typeof createFilm>;
@@ -324,6 +325,27 @@ const initArrival = (section: HTMLElement, film: Film) => {
   });
 };
 
+// reduced motion holds the finale halfway, the maquette broken up by the lines
+const STATIC_DISSOLVE = 0.55;
+
+// the white maquette behind the form breaks up into its sketch lines over the section
+const initBook = (section: HTMLElement, complex: Promise<ComplexHandle | null>, animate: boolean) => {
+  complex.then((handle) => {
+    if (!handle) return;
+    if (!animate) {
+      handle.setFinale(STATIC_DISSOLVE);
+      return;
+    }
+    ScrollTrigger.create({
+      trigger: section,
+      start: 'top 60%',
+      end: 'bottom bottom',
+      onUpdate: ({ progress }) => handle.setFinale(progress),
+      onRefresh: ({ progress }) => handle.setFinale(progress),
+    });
+  });
+};
+
 export const initTimeline = ({
   ink,
   complex,
@@ -346,6 +368,8 @@ export const initTimeline = ({
   const courtyard = document.querySelector<HTMLElement>('.courtyard');
   if (courtyard && complex && animate && film) initCourtyard(courtyard, complex, film);
   if (arrival && film) initArrival(arrival, film);
+  const book = document.querySelector<HTMLElement>('.book');
+  if (book && complex) initBook(book, complex, animate);
 
   document.querySelectorAll<HTMLElement>('main > section').forEach((section) => {
     if ((section === hero && ink) || (section === arrival && film)) return;

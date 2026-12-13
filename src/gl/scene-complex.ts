@@ -38,6 +38,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import rig from '../data/camera-rig.json';
 import { type ClayLayer, toClay, wave } from './materials/clay';
 import { getRenderer, registerPass } from './renderer';
+import { createFinale } from './scene-finale';
 
 const INK = 0x1a1411;
 const GROUND_NODES = new Set(['terrain', 'roads', 'borders', 'markup']);
@@ -277,6 +278,10 @@ export const createComplexScene = async () => {
     object.castShadow = !ground;
     object.receiveShadow = true;
   });
+  // the finale draws its own copy at CAM-HERO, cloned before the rise moves the original
+  const finale = createFinale(gltf.scene.clone(), pose, (aspect) =>
+    coverFov(pose.fov, window.matchMedia(PORTRAIT_QUERY).matches ? PHOTO_ASPECT.portrait : PHOTO_ASPECT.landscape, aspect),
+  );
   scene.add(gltf.scene);
 
   let night = false;
@@ -483,6 +488,8 @@ export const createComplexScene = async () => {
       const [hit] = raycaster.intersectObjects(floorVolumes.children, false);
       return hit ? (hit.object.userData.floor as number) : null;
     },
+    /** 0–1: the finale's white maquette dissolves into its sketch lines */
+    setFinale: finale.setDissolve,
     /** 0–1: the maquette rises from below the frame and settles at CAM-HERO; dim keeps a floor on the veil */
     setReveal(next: number, dim = 0) {
       const reveal = MathUtils.clamp(next, 0, 1);

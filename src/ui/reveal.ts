@@ -8,6 +8,7 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
 import scriptWords from '../data/script-words.json';
+import { refreshNavTheme } from './nav';
 import { addStroke, setDrawn, svgElement } from './pen';
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
@@ -31,6 +32,10 @@ const LINE_SECONDS = 0.6;
 // scroll spans over which a paper section's top edge settles and its bottom edge floods (page.css: --edge-in, --edge-out)
 const EDGE_IN = { start: 'top bottom', end: 'top 30%' };
 const EDGE_OUT = { start: 'bottom 70%', end: 'bottom top' };
+
+// must match --edge on .section.theme-paper in page.css (40svh)
+const EDGE_SVH = 0.4;
+const NAV_BAND_PX = 80;
 
 let maskCount = 0;
 
@@ -132,6 +137,21 @@ const initEdge = (section: HTMLElement) => {
     });
   scrub('--edge-in', EDGE_IN, 0, 1);
   scrub('--edge-out', EDGE_OUT, 0, 1);
+  // the flooded bottom edge is ink on screen while the box is still under the nav: the nav turns ink once the ragged
+  // edge (its middle) has passed the nav band
+  ScrollTrigger.create({
+    trigger: section,
+    ...EDGE_OUT,
+    onUpdate: ({ progress }) => {
+      const edge = EDGE_SVH * window.innerHeight;
+      const paperEnd = section.getBoundingClientRect().bottom - (0.5 - 0.9 * (1 - progress)) * edge - edge * 0.5;
+      const inked = paperEnd < NAV_BAND_PX;
+      if (inked !== section.classList.contains('is-nav-ink')) {
+        section.classList.toggle('is-nav-ink', inked);
+        refreshNavTheme();
+      }
+    },
+  });
 };
 
 /** Wires every heading not claimed by a section timeline (data-reveal="manual"), every [data-grow] frame and the paper edges. */

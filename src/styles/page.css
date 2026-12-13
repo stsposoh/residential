@@ -2006,10 +2006,37 @@ body:has(.hero.is-rippling) {
   display: none;
 }
 
+/* the fields set display, which would beat the hidden attribute */
+.form > [hidden] {
+  display: none;
+}
+
 .form__success {
+  outline: none;
+}
+
+.form__signature {
+  position: relative;
+  width: max-content;
   color: var(--accent);
   font-family: var(--font-script);
   font-size: var(--text-script);
+  line-height: 1.2;
+}
+
+.form__signature.is-written {
+  -webkit-text-fill-color: transparent;
+}
+
+.form__note {
+  max-width: 34ch;
+  margin-block-start: var(--space-4);
+  color: var(--fg-muted);
+}
+
+.field input[aria-invalid='true'],
+.field select[aria-invalid='true'] {
+  border-block-end-color: #e0a48c;
 }
 
 /* footer */
@@ -2019,6 +2046,8 @@ body:has(.hero.is-rippling) {
   gap: var(--space-7) var(--space-8);
   padding: var(--space-9) var(--gutter) var(--space-7);
   border-block-start: var(--rule-brass);
+  /* the finale's lines stop at the rule */
+  background: var(--color-ink);
   color: var(--color-ivory-muted);
   font-size: var(--text-sm);
 }
